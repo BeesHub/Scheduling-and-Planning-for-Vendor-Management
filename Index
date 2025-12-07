@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Programme Delivery Tracker</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #0f172a;
+            --secondary: #334155;
+            --accent: #3b82f6;
+            --accent-light: #60a5fa;
+            --warning: #f59e0b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --border: #e2e8f0;
+            --text: #1e293b;
+            --text-muted: #64748b;
+        }
+        
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+        
+        .app-container {
+            min-height: 100vh;
+            padding: 0;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 2rem 3rem;
+            border-bottom: 4px solid var(--accent);
+        }
+        
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+        
+        .tabs {
+            background: white;
+            border-bottom: 1px solid var(--border);
+            padding: 0 3rem;
+            display: flex;
+            gap: 0.5rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+        }
+        
+        .tab {
+            padding: 1rem 1.5rem;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            transition: all 0.2s;
+        }
+        
+        .tab:hover {
+            color: var(--text);
+            background: var(--bg);
+        }
+        
+        .tab.active {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+        }
+        
+        .content {
+            padding: 2rem 3rem;
+            max-width: 1800px;
+            margin: 0 auto;
+        }
+        
+        .view {
+            display: none;
+        }
+        
+        .view.active {
+            display: block;
+        }
+        
+        /* Swimlane View */
+        .timeline-controls {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .month-labels {
+            display: grid;
+            grid-template-columns: 200px repeat(6, 1fr);
+            gap: 1px;
+            background: var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 1px;
+        }
+        
+        .month-label {
+            background: var(--primary);
+            color: white;
+            padding: 0.75rem;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        .month-label:first-child {
+            background: transparent;
+        }
+        
+        .swimlane-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .swimlane {
+            display: grid;
+            grid-template-columns: 200px repeat(6, 1fr);
+            gap: 1px;
+            background: var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .swimlane:last-child {
+            border-bottom: none;
+        }
+        
+        .vendor-label {
+            background: var(--card);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .vendor-name {
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--text);
+        }
+        
+        .vendor-category {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+        
+        .timeline-cell {
+            background: var(--card);
+            padding: 0.75rem;
+            min-height: 80px;
+            position: relative;
+        }
+        
+        .deliverable {
+            background: var(--accent);
+            color: white;
+            padding: 0.5rem 0.75rem;
+            border-radius: 6px;
+            margin-bottom: 0.5rem;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+        
+        .deliverable:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+        
+        .deliverable.has-dependency::before {
+            content: '🔗';
+            position: absolute;
+            right: 0.5rem;
+            top: 0.5rem;
+            font-size: 0.75rem;
+        }
+        
+        .deliverable.milestone {
+            background: var(--warning);
+            border-left: 4px solid #d97706;
+        }
+        
+        .deliverable.training {
+            background: var(--success);
+            border-left: 4px solid #059669;
+        }
+        
+        /* Vendor Management View */
+        .vendor-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .vendor-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border-left: 4px solid var(--accent);
+        }
+        
+        .vendor-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+        
+        .vendor-info h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+        
+        .vendor-info p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+        
+        .edit-btn {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        
+        .edit-btn:hover {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+        
+        .deliverables-list {
+            border-top: 1px solid var(--border);
+            padding-top: 1rem;
+        }
+        
+        .deliverable-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            padding: 0.75rem;
+            background: var(--bg);
+            border-radius: 6px;
+            margin-bottom: 0.5rem;
+        }
+        
+        .deliverable-info h4 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+        
+        .deliverable-meta {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+        
+        .dependency-tag {
+            background: var(--warning);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        /* Service Desk Training View */
+        .training-overview {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .training-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-top: 0.25rem;
+        }
+        
+        .training-schedule {
+            margin-top: 2rem;
+        }
+        
+        .training-schedule h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+        
+        .training-timeline {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .training-session {
+            display: grid;
+            grid-template-columns: 150px 200px 1fr 150px;
+            gap: 1.5rem;
+            padding: 1.25rem;
+            background: var(--bg);
+            border-radius: 8px;
+            border-left: 4px solid var(--success);
+            align-items: center;
+        }
+        
+        .session-date {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
+            color: var(--text);
+        }
+        
+        .session-vendor {
+            font-weight: 600;
+            color: var(--accent);
+        }
+        
+        .session-topic {
+            color: var(--text-muted);
+        }
+        
+        .session-status {
+            text-align: right;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 0.375rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .status-badge.scheduled {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        
+        .status-badge.completed {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .status-badge.pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border);
+        }
+        
+        .modal-header h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-muted);
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+        
+        .close-btn:hover {
+            background: var(--bg);
+            color: var(--text);
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text);
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border);
+        }
+        
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #2563eb;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+        
+        .btn-secondary {
+            background: var(--bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+        
+        .btn-secondary:hover {
+            background: var(--border);
+        }
+        
+        .add-deliverable-btn {
+            width: 100%;
+            padding: 1rem;
+            background: var(--bg);
+            border: 2px dashed var(--border);
+            border-radius: 6px;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        
+        .add-deliverable-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: rgba(59, 130, 246, 0.05);
+        }
+        
+        .dependency-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+        
+        .dependency-chip {
+            padding: 0.5rem 0.75rem;
+            background: var(--bg);
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+        
+        .dependency-chip.selected {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+        
+        /* Legend */
+        .legend {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .legend-title {
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+        
+        .legend-items {
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .legend-color {
+            width: 32px;
+            height: 20px;
+            border-radius: 4px;
+        }
+        
+        .legend-label {
+            font-size: 0.9rem;
+            color: var(--text);
+        }
+        
+        /* Dependency View */
+        .dependency-matrix {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            overflow-x: auto;
+        }
+        
+        .dependency-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .dependency-item {
+            display: grid;
+            grid-template-columns: 2fr 1fr 2fr;
+            gap: 2rem;
+            padding: 1.5rem;
+            background: var(--bg);
+            border-radius: 8px;
+            align-items: center;
+            border-left: 4px solid var(--warning);
+        }
+        
+        .dependency-from, .dependency-to {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+        
+        .dependency-vendor {
+            font-weight: 700;
+            color: var(--text);
+        }
+        
+        .dependency-deliverable {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+        
+        .dependency-arrow {
+            text-align: center;
+            font-size: 1.5rem;
+            color: var(--warning);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="header">
+            <h1>Programme Delivery Tracker</h1>
+            <p>Multi-Vendor Coordination & Service Desk Enablement</p>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('swimlane')">Swimlane Timeline</button>
+            <button class="tab" onclick="switchTab('vendors')">Vendor Management</button>
+            <button class="tab" onclick="switchTab('training')">Service Desk Training</button>
+            <button class="tab" onclick="switchTab('dependencies')">Dependencies</button>
+        </div>
+        
+        <div class="content">
+            <!-- Swimlane View -->
+            <div id="swimlane-view" class="view active">
+                <div class="legend">
+                    <div class="legend-title">Legend</div>
+                    <div class="legend-items">
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: var(--accent);"></div>
+                            <div class="legend-label">Standard Deliverable</div>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: var(--warning);"></div>
+                            <div class="legend-label">Milestone</div>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: var(--success);"></div>
+                            <div class="legend-label">Training Activity</div>
+                        </div>
+                        <div class="legend-item">
+                            <div style="font-size: 1.25rem;">🔗</div>
+                            <div class="legend-label">Has Dependencies</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="month-labels">
+                    <div class="month-label"></div>
+                    <div class="month-label">Month 1</div>
+                    <div class="month-label">Month 2</div>
+                    <div class="month-label">Month 3</div>
+                    <div class="month-label">Month 4</div>
+                    <div class="month-label">Month 5</div>
+                    <div class="month-label">Month 6</div>
+                </div>
+                
+                <div class="swimlane-container" id="swimlane-container"></div>
+            </div>
+            
+            <!-- Vendor Management View -->
+            <div id="vendors-view" class="view">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                    <h2 style="font-size: 1.5rem; font-weight: 700;">Vendor Portfolio</h2>
+                    <button class="btn btn-primary" onclick="openAddVendorModal()">+ Add Vendor</button>
+                </div>
+                <div class="vendor-grid" id="vendor-grid"></div>
+            </div>
+            
+            <!-- Service Desk Training View -->
+            <div id="training-view" class="view">
+                <div class="training-overview">
+                    <h2 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 1.5rem;">Service Desk Training Programme</h2>
+                    
+                    <div class="training-stats">
+                        <div class="stat-card">
+                            <div class="stat-value" id="total-vendors">6</div>
+                            <div class="stat-label">Total Vendors</div>
+                        </div>
+                        <div class="stat-card" style="background: linear-gradient(135deg, var(--success) 0%, #059669 100%);">
+                            <div class="stat-value" id="completed-training">2</div>
+                            <div class="stat-label">Training Completed</div>
+                        </div>
+                        <div class="stat-card" style="background: linear-gradient(135deg, var(--warning) 0%, #d97706 100%);">
+                            <div class="stat-value" id="scheduled-training">3</div>
+                            <div class="stat-label">Training Scheduled</div>
+                        </div>
+                        <div class="stat-card" style="background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);">
+                            <div class="stat-value" id="pending-training">1</div>
+                            <div class="stat-label">Training Pending</div>
+                        </div>
+                    </div>
+                    
+                    <div class="training-schedule">
+                        <h3>Training Schedule</h3>
+                        <div class="training-timeline" id="training-timeline"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Dependencies View -->
+            <div id="dependencies-view" class="view">
+                <div style="margin-bottom: 2rem;">
+                    <h2 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 0.5rem;">Cross-Vendor Dependencies</h2>
+                    <p style="color: var(--text-muted);">Track dependencies between vendor deliverables to manage critical path</p>
+                </div>
+                <div class="dependency-matrix">
+                    <div class="dependency-list" id="dependency-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Vendor Modal -->
+    <div id="vendor-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add Vendor</h2>
+                <button class="close-btn" onclick="closeModal('vendor-modal')">×</button>
+            </div>
+            <form id="vendor-form">
+                <div class="form-group">
+                    <label>Vendor Name</label>
+                    <input type="text" id="vendor-name" required>
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <input type="text" id="vendor-category" placeholder="e.g., Cloud Infrastructure">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('vendor-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Vendor</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Deliverable Modal -->
+    <div id="deliverable-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add Deliverable</h2>
+                <button class="close-btn" onclick="closeModal('deliverable-modal')">×</button>
+            </div>
+            <form id="deliverable-form">
+                <input type="hidden" id="deliverable-vendor-id">
+                <div class="form-group">
+                    <label>Deliverable Name</label>
+                    <input type="text" id="deliverable-name" required>
+                </div>
+                <div class="form-group">
+                    <label>Start Month</label>
+                    <select id="deliverable-start" required>
+                        <option value="1">Month 1</option>
+                        <option value="2">Month 2</option>
+                        <option value="3">Month 3</option>
+                        <option value="4">Month 4</option>
+                        <option value="5">Month 5</option>
+                        <option value="6">Month 6</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>End Month</label>
+                    <select id="deliverable-end" required>
+                        <option value="1">Month 1</option>
+                        <option value="2">Month 2</option>
+                        <option value="3">Month 3</option>
+                        <option value="4">Month 4</option>
+                        <option value="5">Month 5</option>
+                        <option value="6">Month 6</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Type</label>
+                    <select id="deliverable-type">
+                        <option value="standard">Standard Deliverable</option>
+                        <option value="milestone">Milestone</option>
+                        <option value="training">Training Activity</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Dependencies (Optional)</label>
+                    <div class="dependency-selector" id="dependency-selector"></div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('deliverable-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Deliverable</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        // Data Store
+        let vendors = [
+            {
+                id: 1,
+                name: 'Vendor A',
+                category: 'Cloud Infrastructure',
+                deliverables: [
+                    { id: 1, name: 'Platform Setup', start: 1, end: 2, type: 'standard', dependencies: [] },
+                    { id: 2, name: 'Migration Complete', start: 2, end: 3, type: 'milestone', dependencies: [1] },
+                    { id: 3, name: 'SD Training', start: 4, end: 4, type: 'training', dependencies: [2] }
+                ]
+            },
+            {
+                id: 2,
+                name: 'Vendor B',
+                category: 'Security Solutions',
+                deliverables: [
+                    { id: 4, name: 'Security Config', start: 1, end: 3, type: 'standard', dependencies: [] },
+                    { id: 5, name: 'Compliance Audit', start: 3, end: 4, type: 'milestone', dependencies: [4] },
+                    { id: 6, name: 'SD Training', start: 4, end: 4, type: 'training', dependencies: [5] }
+                ]
+            },
+            {
+                id: 3,
+                name: 'Vendor C',
+                category: 'Network Services',
+                deliverables: [
+                    { id: 7, name: 'Network Deploy', start: 1, end: 2, type: 'standard', dependencies: [] },
+                    { id: 8, name: 'Integration Test', start: 3, end: 4, type: 'milestone', dependencies: [7, 1] },
+                    { id: 9, name: 'SD Training', start: 5, end: 5, type: 'training', dependencies: [8] }
+                ]
+            },
+            {
+                id: 4,
+                name: 'Vendor D',
+                category: 'Application Platform',
+                deliverables: [
+                    { id: 10, name: 'App Deployment', start: 1, end: 3, type: 'standard', dependencies: [] },
+                    { id: 11, name: 'UAT Complete', start: 3, end: 4, type: 'milestone', dependencies: [10] },
+                    { id: 12, name: 'SD Training', start: 4, end: 4, type: 'training', dependencies: [11] }
+                ]
+            },
+            {
+                id: 5,
+                name: 'Vendor E',
+                category: 'Data & Analytics',
+                deliverables: [
+                    { id: 13, name: 'Data Pipeline', start: 2, end: 4, type: 'standard', dependencies: [1] },
+                    { id: 14, name: 'Analytics Live', start: 4, end: 5, type: 'milestone', dependencies: [13] },
+                    { id: 15, name: 'SD Training', start: 5, end: 5, type: 'training', dependencies: [14] }
+                ]
+            },
+            {
+                id: 6,
+                name: 'Vendor F',
+                category: 'Monitoring & Management',
+                deliverables: [
+                    { id: 16, name: 'Monitoring Setup', start: 1, end: 2, type: 'standard', dependencies: [] },
+                    { id: 17, name: 'Dashboard Live', start: 3, end: 4, type: 'milestone', dependencies: [16] },
+                    { id: 18, name: 'SD Training', start: 4, end: 4, type: 'training', dependencies: [17] }
+                ]
+            }
+        ];
+        
+        let nextVendorId = 7;
+        let nextDeliverableId = 19;
+        
+        // Tab Switching
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.view').forEach(view => view.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(`${tabName}-view`).classList.add('active');
+            
+            if (tabName === 'swimlane') renderSwimlane();
+            if (tabName === 'vendors') renderVendorGrid();
+            if (tabName === 'training') renderTraining();
+            if (tabName === 'dependencies') renderDependencies();
+        }
+        
+        // Render Swimlane
+        function renderSwimlane() {
+            const container = document.getElementById('swimlane-container');
+            container.innerHTML = '';
+            
+            vendors.forEach(vendor => {
+                const swimlane = document.createElement('div');
+                swimlane.className = 'swimlane';
+                
+                // Vendor label
+                const label = document.createElement('div');
+                label.className = 'vendor-label';
+                label.innerHTML = `
+                    <div class="vendor-name">${vendor.name}</div>
+                    <div class="vendor-category">${vendor.category}</div>
+                `;
+                swimlane.appendChild(label);
+                
+                // Timeline cells
+                for (let month = 1; month <= 6; month++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'timeline-cell';
+                    
+                    vendor.deliverables.forEach(deliverable => {
+                        if (month >= deliverable.start && month <= deliverable.end) {
+                            const delDiv = document.createElement('div');
+                            delDiv.className = `deliverable ${deliverable.type}`;
+                            if (deliverable.dependencies.length > 0) {
+                                delDiv.classList.add('has-dependency');
+                            }
+                            delDiv.textContent = deliverable.name;
+                            delDiv.onclick = () => showDeliverableDetails(vendor.id, deliverable.id);
+                            cell.appendChild(delDiv);
+                        }
+                    });
+                    
+                    swimlane.appendChild(cell);
+                }
+                
+                container.appendChild(swimlane);
+            });
+        }
+        
+        // Render Vendor Grid
+        function renderVendorGrid() {
+            const grid = document.getElementById('vendor-grid');
+            grid.innerHTML = '';
+            
+            vendors.forEach(vendor => {
+                const card = document.createElement('div');
+                card.className = 'vendor-card';
+                
+                let deliverablesList = vendor.deliverables.map(d => {
+                    const depTag = d.dependencies.length > 0 
+                        ? `<span class="dependency-tag">Has Dependencies</span>` 
+                        : '';
+                    return `
+                        <div class="deliverable-item">
+                            <div class="deliverable-info">
+                                <h4>${d.name}</h4>
+                                <div class="deliverable-meta">
+                                    <span>M${d.start}-M${d.end}</span>
+                                    <span>${d.type}</span>
+                                    ${depTag}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                
+                card.innerHTML = `
+                    <div class="vendor-card-header">
+                        <div class="vendor-info">
+                            <h3>${vendor.name}</h3>
+                            <p>${vendor.category}</p>
+                        </div>
+                        <button class="edit-btn" onclick="openAddDeliverableModal(${vendor.id})">+ Add Deliverable</button>
+                    </div>
+                    <div class="deliverables-list">
+                        ${deliverablesList}
+                    </div>
+                `;
+                
+                grid.appendChild(card);
+            });
+        }
+        
+        // Render Training View
+        function renderTraining() {
+            const timeline = document.getElementById('training-timeline');
+            timeline.innerHTML = '';
+            
+            const trainingSessions = [];
+            vendors.forEach(vendor => {
+                vendor.deliverables.forEach(d => {
+                    if (d.type === 'training') {
+                        trainingSessions.push({
+                            vendor: vendor.name,
+                            name: d.name,
+                            month: d.start,
+                            status: d.start <= 3 ? 'completed' : d.start <= 4 ? 'scheduled' : 'pending'
+                        });
+                    }
+                });
+            });
+            
+            trainingSessions.sort((a, b) => a.month - b.month);
+            
+            trainingSessions.forEach(session => {
+                const sessionDiv = document.createElement('div');
+                sessionDiv.className = 'training-session';
+                sessionDiv.innerHTML = `
+                    <div class="session-date">Month ${session.month}</div>
+                    <div class="session-vendor">${session.vendor}</div>
+                    <div class="session-topic">${session.name}</div>
+                    <div class="session-status">
+                        <span class="status-badge ${session.status}">${session.status.charAt(0).toUpperCase() + session.status.slice(1)}</span>
+                    </div>
+                `;
+                timeline.appendChild(sessionDiv);
+            });
+            
+            // Update stats
+            const completed = trainingSessions.filter(s => s.status === 'completed').length;
+            const scheduled = trainingSessions.filter(s => s.status === 'scheduled').length;
+            const pending = trainingSessions.filter(s => s.status === 'pending').length;
+            
+            document.getElementById('total-vendors').textContent = vendors.length;
+            document.getElementById('completed-training').textContent = completed;
+            document.getElementById('scheduled-training').textContent = scheduled;
+            document.getElementById('pending-training').textContent = pending;
+        }
+        
+        // Render Dependencies
+        function renderDependencies() {
+            const list = document.getElementById('dependency-list');
+            list.innerHTML = '';
+            
+            const dependencies = [];
+            vendors.forEach(vendor => {
+                vendor.deliverables.forEach(deliverable => {
+                    if (deliverable.dependencies.length > 0) {
+                        deliverable.dependencies.forEach(depId => {
+                            // Find the dependency
+                            vendors.forEach(v => {
+                                const dep = v.deliverables.find(d => d.id === depId);
+                                if (dep) {
+                                    dependencies.push({
+                                        fromVendor: v.name,
+                                        fromDeliverable: dep.name,
+                                        toVendor: vendor.name,
+                                        toDeliverable: deliverable.name
+                                    });
+                                }
+                            });
+                        });
+                    }
+                });
+            });
+            
+            if (dependencies.length === 0) {
+                list.innerHTML = '<p style="text-align: center; color: var(--text-muted); padding: 2rem;">No dependencies defined yet</p>';
+                return;
+            }
+            
+            dependencies.forEach(dep => {
+                const depDiv = document.createElement('div');
+                depDiv.className = 'dependency-item';
+                depDiv.innerHTML = `
+                    <div class="dependency-from">
+                        <div class="dependency-vendor">${dep.fromVendor}</div>
+                        <div class="dependency-deliverable">${dep.fromDeliverable}</div>
+                    </div>
+                    <div class="dependency-arrow">→</div>
+                    <div class="dependency-to">
+                        <div class="dependency-vendor">${dep.toVendor}</div>
+                        <div class="dependency-deliverable">${dep.toDeliverable}</div>
+                    </div>
+                `;
+                list.appendChild(depDiv);
+            });
+        }
+        
+        // Modal Functions
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+        
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+        
+        function openAddVendorModal() {
+            document.getElementById('vendor-form').reset();
+            openModal('vendor-modal');
+        }
+        
+        function openAddDeliverableModal(vendorId) {
+            document.getElementById('deliverable-form').reset();
+            document.getElementById('deliverable-vendor-id').value = vendorId;
+            
+            // Populate dependency selector
+            const selector = document.getElementById('dependency-selector');
+            selector.innerHTML = '';
+            
+            vendors.forEach(vendor => {
+                vendor.deliverables.forEach(deliverable => {
+                    const chip = document.createElement('div');
+                    chip.className = 'dependency-chip';
+                    chip.textContent = `${vendor.name}: ${deliverable.name}`;
+                    chip.dataset.deliverableId = deliverable.id;
+                    chip.onclick = () => chip.classList.toggle('selected');
+                    selector.appendChild(chip);
+                });
+            });
+            
+            openModal('deliverable-modal');
+        }
+        
+        // Form Handlers
+        document.getElementById('vendor-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const newVendor = {
+                id: nextVendorId++,
+                name: document.getElementById('vendor-name').value,
+                category: document.getElementById('vendor-category').value,
+                deliverables: []
+            };
+            
+            vendors.push(newVendor);
+            closeModal('vendor-modal');
+            renderVendorGrid();
+            renderSwimlane();
+        });
+        
+        document.getElementById('deliverable-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const vendorId = parseInt(document.getElementById('deliverable-vendor-id').value);
+            const vendor = vendors.find(v => v.id === vendorId);
+            
+            const selectedDeps = Array.from(document.querySelectorAll('.dependency-chip.selected'))
+                .map(chip => parseInt(chip.dataset.deliverableId));
+            
+            const newDeliverable = {
+                id: nextDeliverableId++,
+                name: document.getElementById('deliverable-name').value,
+                start: parseInt(document.getElementById('deliverable-start').value),
+                end: parseInt(document.getElementById('deliverable-end').value),
+                type: document.getElementById('deliverable-type').value,
+                dependencies: selectedDeps
+            };
+            
+            vendor.deliverables.push(newDeliverable);
+            closeModal('deliverable-modal');
+            renderVendorGrid();
+            renderSwimlane();
+        });
+        
+        function showDeliverableDetails(vendorId, deliverableId) {
+            const vendor = vendors.find(v => v.id === vendorId);
+            const deliverable = vendor.deliverables.find(d => d.id === deliverableId);
+            
+            let depText = 'None';
+            if (deliverable.dependencies.length > 0) {
+                const depNames = deliverable.dependencies.map(depId => {
+                    for (let v of vendors) {
+                        const dep = v.deliverables.find(d => d.id === depId);
+                        if (dep) return `${v.name}: ${dep.name}`;
+                    }
+                }).filter(Boolean);
+                depText = depNames.join(', ');
+            }
+            
+            alert(`Deliverable: ${deliverable.name}\nVendor: ${vendor.name}\nPeriod: Month ${deliverable.start} - Month ${deliverable.end}\nType: ${deliverable.type}\nDependencies: ${depText}`);
+        }
+        
+        // Initial render
+        renderSwimlane();
+    </script>
+</body>
+</html>
