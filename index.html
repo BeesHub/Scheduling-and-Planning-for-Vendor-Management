@@ -743,6 +743,10 @@
         
         <div class="tabs">
             <button class="tab active" onclick="switchTab('swimlane')">Swimlane Timeline</button>
+            <button class="tab" onclick="switchTab('gantt')">Gantt Chart</button>
+            <button class="tab" onclick="switchTab('governance')">Governance</button>
+            <button class="tab" onclick="switchTab('raci')">RACI Matrix</button>
+            <button class="tab" onclick="switchTab('risks')">Risks</button>
             <button class="tab" onclick="switchTab('vendors')">Vendor Management</button>
             <button class="tab" onclick="switchTab('training')">Service Desk Training</button>
             <button class="tab" onclick="switchTab('sdreadiness')">Service Desk Readiness</button>
@@ -774,6 +778,10 @@
                             <div class="legend-label">Communications</div>
                         </div>
                         <div class="legend-item">
+                            <div class="legend-color" style="background: repeating-linear-gradient(45deg, #fff5f5, #fff5f5 10px, #ffe5e5 10px, #ffe5e5 20px); border: 1px dashed var(--danger);"></div>
+                            <div class="legend-label"><strong>⚠️ BLACKOUT PERIOD</strong> (No Deployments)</div>
+                        </div>
+                        <div class="legend-item">
                             <div style="font-size: 1.25rem;">🔗</div>
                             <div class="legend-label">Has Dependencies</div>
                         </div>
@@ -791,6 +799,603 @@
                 </div>
                 
                 <div class="swimlane-container" id="swimlane-container"></div>
+            </div>
+            
+            <!-- Gantt Chart View -->
+            <div id="gantt-view" class="view">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                    <div>
+                        <h2 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 0.5rem;">Gantt Chart View</h2>
+                        <p style="color: var(--text-muted);">Traditional project timeline with dependencies and milestones</p>
+                    </div>
+                    <div style="display: flex; gap: 1rem;">
+                        <select id="gantt-filter" onchange="renderGantt()" style="padding: 0.75rem; border: 1px solid var(--border); border-radius: 6px; font-family: 'DM Sans', sans-serif;">
+                            <option value="all">All Deliverables</option>
+                            <option value="milestones">Milestones Only</option>
+                            <option value="dependencies">Items with Dependencies</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div style="background: white; border-radius: 12px; padding: 2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); overflow-x: auto;">
+                    <div id="gantt-container"></div>
+                </div>
+            </div>
+            
+            <!-- Governance View -->
+            <div id="governance-view" class="view">
+                <div style="margin-bottom: 2rem;">
+                    <h2 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 0.5rem;">Programme Governance Structure</h2>
+                    <p style="color: var(--text-muted);">Organizational hierarchy and vendor relationships</p>
+                </div>
+                
+                <div style="background: white; border-radius: 12px; padding: 2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 2rem;">
+                    <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1.5rem;">Leadership & Delivery Structure</h3>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem;">
+                        <div style="background: linear-gradient(135deg, #059669 0%, #047857 100%); padding: 2rem; border-radius: 8px; color: white; text-align: center;">
+                            <div style="font-size: 2rem; margin-bottom: 0.5rem;">👤</div>
+                            <h4 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem;">Head of Operations</h4>
+                            <p style="opacity: 0.9; font-size: 0.9rem;">Programme Owner</p>
+                        </div>
+                        
+                        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 2rem; border-radius: 8px; color: white; text-align: center;">
+                            <div style="font-size: 2rem; margin-bottom: 0.5rem;">📋</div>
+                            <h4 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem;">Head of Delivery & Transformation</h4>
+                            <p style="opacity: 0.9; font-size: 0.9rem;">Informed/Consulted</p>
+                        </div>
+                        
+                        <div style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); padding: 2rem; border-radius: 8px; color: white; text-align: center;">
+                            <div style="font-size: 2rem; margin-bottom: 0.5rem;">🎯</div>
+                            <h4 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem;">You - IR35 Contractor</h4>
+                            <p style="opacity: 0.9; font-size: 0.9rem;">Acting Programme Delivery Manager</p>
+                        </div>
+                    </div>
+                    
+                    <div style="background: #fef3c7; border-left: 4px solid #f59e0b; padding: 1.5rem; border-radius: 8px; margin-bottom: 1rem;">
+                        <h4 style="color: #92400e; font-weight: 700; margin-bottom: 0.5rem;">📋 Your Role Context</h4>
+                        <p style="color: #78350f; font-size: 0.95rem; margin-bottom: 0.5rem;"><strong>Joined 3 weeks ago</strong> as IR35 contractor</p>
+                        <p style="color: #78350f; font-size: 0.95rem; margin-bottom: 0.5rem;"><strong>History with Head of Ops:</strong> Worked together 10 years ago - he brought you in based on previous successful delivery</p>
+                        <p style="color: #78350f; font-size: 0.95rem; margin-bottom: 0.5rem;"><strong>IR35 Contract Justification:</strong> Funded specifically to assist with Security Platform Rollout (6 vendors via Delivery Partner)</p>
+                        <p style="color: #78350f; font-size: 0.95rem;"><strong>Current Reality:</strong> Coordinating entire 10-workstream programme due to complexity and "numerous fires"</p>
+                    </div>
+                    
+                    <div style="background: #fee2e2; border-left: 4px solid var(--danger); padding: 1.5rem; border-radius: 8px;">
+                        <h4 style="color: #991b1b; font-weight: 700; margin-bottom: 0.5rem;">🚨 Critical Programme Context</h4>
+                        <p style="color: #7f1d1d; font-size: 0.95rem; margin-bottom: 0.5rem;"><strong>Head of Ops committed to GM for Dec 2025 delivery BEFORE you arrived.</strong></p>
+                        <p style="color: #7f1d1d; font-size: 0.95rem; margin-bottom: 0.5rem;">You joined 3 weeks ago (mid-Nov 2025) into a programme already behind schedule with unrealistic executive expectations.</p>
+                        <p style="color: #7f1d1d; font-size: 0.95rem;"><strong>You're helping Head of Ops manage his commitment with a realistic May 2026 timeline.</strong></p>
+                    </div>
+                </div>
+                
+                <div style="background: white; border-radius: 12px; padding: 2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 2rem;">
+                    <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1.5rem;">Vendor Relationships & Delivery Partners</h3>
+                    
+                    <div style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); padding: 2rem; border-radius: 8px; color: white; margin-bottom: 2rem; text-align: center;">
+                        <div style="font-size: 2rem; margin-bottom: 0.5rem;">🤝</div>
+                        <h4 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem;">Primary Delivery Partner</h4>
+                        <p style="opacity: 0.9; font-size: 0.9rem; margin-bottom: 1rem;">Cloud Experts - Solution Recommendation & Professional Services Procurement</p>
+                        <div style="background: rgba(255,255,255,0.2); padding: 1rem; border-radius: 6px;">
+                            <p style="font-size: 0.85rem; font-weight: 600;">Security Platforms: Harmonic, CrowdStrike, JAMF, Abnormal Security, Cloudflare x2</p>
+                            <p style="font-size: 0.85rem; font-weight: 600; margin-top: 0.5rem;">Infrastructure (Separate Stream): Nutanix</p>
+                        </div>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem;">
+                        <div style="background: #e0f2fe; border-left: 4px solid #0ea5e9; padding: 1.5rem; border-radius: 8px;">
+                            <h4 style="color: #075985; font-weight: 700; margin-bottom: 1rem;">Via Delivery Partner - Security (6 vendors)</h4>
+                            <ul style="color: #0c4a6e; line-height: 2; list-style-position: inside;">
+                                <li>Harmonic (AI Security)</li>
+                                <li>CrowdStrike (EDR)</li>
+                                <li>JAMF (Apple MDM)</li>
+                                <li>Abnormal Security (Email)</li>
+                                <li>Cloudflare Interna</li>
+                                <li>Cloudflare External</li>
+                            </ul>
+                        </div>
+                        
+                        <div style="background: #dcfce7; border-left: 4px solid #10b981; padding: 1.5rem; border-radius: 8px;">
+                            <h4 style="color: #065f46; font-weight: 700; margin-bottom: 1rem;">Via Delivery Partner - Infrastructure (1 vendor)</h4>
+                            <ul style="color: #064e3b; line-height: 2; list-style-position: inside;">
+                                <li>Nutanix (Separate Stream)</li>
+                            </ul>
+                            <p style="font-size: 0.85rem; color: #065f46; margin-top: 1rem; font-style: italic;">Managed by same Delivery Partner but treated as distinct workstream</p>
+                        </div>
+                    </div>
+                    
+                    <div style="background: #f3e8ff; border-left: 4px solid #a855f7; padding: 1.5rem; border-radius: 8px; margin-top: 1.5rem;">
+                        <h4 style="color: #6b21a8; font-weight: 700; margin-bottom: 1rem;">Direct/Other Management (3 workstreams)</h4>
+                        <ul style="color: #581c87; line-height: 2; list-style-position: inside;">
+                            <li>InTune (Microsoft Direct)</li>
+                            <li>Windows 11 (3rd Party Service Desk)</li>
+                            <li>User Communications (Internal)</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div style="background: white; border-radius: 12px; padding: 2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                    <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1.5rem;">Delivery Partner Responsibilities</h3>
+                    
+                    <div style="display: grid; gap: 1rem;">
+                        <div style="display: grid; grid-template-columns: 200px 1fr; gap: 1rem; padding: 1rem; background: var(--bg); border-radius: 6px;">
+                            <div style="font-weight: 700; color: var(--accent);">Solution Selection</div>
+                            <div style="color: var(--text-muted);">Identified and recommended best-in-class cloud and security software</div>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 200px 1fr; gap: 1rem; padding: 1rem; background: var(--bg); border-radius: 6px;">
+                            <div style="font-weight: 700; color: var(--accent);">Vendor Procurement</div>
+                            <div style="color: var(--text-muted);">Sourced and procured professional services teams for implementation</div>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 200px 1fr; gap: 1rem; padding: 1rem; background: var(--bg); border-radius: 6px;">
+                            <div style="font-weight: 700; color: var(--accent);">Delivery Oversight</div>
+                            <div style="color: var(--text-muted);">Manages relationship with 6 vendor implementations (Harmonic, CrowdStrike, JAMF, Abnormal, Cloudflare x2)</div>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 200px 1fr; gap: 1rem; padding: 1rem; background: var(--bg); border-radius: 6px;">
+                            <div style="font-weight: 700; color: var(--accent);">Cloud Expertise</div>
+                            <div style="color: var(--text-muted);">Provides technical expertise and best practice guidance across the programme</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- RACI Matrix View -->
+            <div id="raci-view" class="view">
+                <div style="margin-bottom: 2rem;">
+                    <h2 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 0.5rem;">RACI Matrix</h2>
+                    <p style="color: var(--text-muted);">Responsibility Assignment - Who does what across the programme</p>
+                </div>
+                
+                <div style="background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 2rem;">
+                    <h3 style="font-weight: 700; margin-bottom: 1rem;">RACI Legend</h3>
+                    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;">
+                        <div style="background: #dcfce7; padding: 1rem; border-radius: 6px; text-align: center;">
+                            <div style="font-weight: 700; font-size: 1.5rem; color: #065f46; margin-bottom: 0.25rem;">R</div>
+                            <div style="font-size: 0.85rem; color: #065f46; font-weight: 600;">Responsible</div>
+                            <div style="font-size: 0.75rem; color: #047857; margin-top: 0.25rem;">Does the work</div>
+                        </div>
+                        <div style="background: #dbeafe; padding: 1rem; border-radius: 6px; text-align: center;">
+                            <div style="font-weight: 700; font-size: 1.5rem; color: #1e40af; margin-bottom: 0.25rem;">A</div>
+                            <div style="font-size: 0.85rem; color: #1e40af; font-weight: 600;">Accountable</div>
+                            <div style="font-size: 0.75rem; color: #1e3a8a; margin-top: 0.25rem;">Final approval</div>
+                        </div>
+                        <div style="background: #fef3c7; padding: 1rem; border-radius: 6px; text-align: center;">
+                            <div style="font-weight: 700; font-size: 1.5rem; color: #92400e; margin-bottom: 0.25rem;">C</div>
+                            <div style="font-size: 0.85rem; color: #92400e; font-weight: 600;">Consulted</div>
+                            <div style="font-size: 0.75rem; color: #78350f; margin-top: 0.25rem;">Input needed</div>
+                        </div>
+                        <div style="background: #f3e8ff; padding: 1rem; border-radius: 6px; text-align: center;">
+                            <div style="font-weight: 700; font-size: 1.5rem; color: #6b21a8; margin-bottom: 0.25rem;">I</div>
+                            <div style="font-size: 0.85rem; color: #6b21a8; font-weight: 600;">Informed</div>
+                            <div style="font-size: 0.75rem; color: #581c87; margin-top: 0.25rem;">Kept updated</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="background: white; border-radius: 12px; padding: 0; box-shadow: 0 1px 3px rgba(0,0,0,0.1); overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem;">
+                        <thead>
+                            <tr style="background: var(--primary); color: white;">
+                                <th style="padding: 1rem; text-align: left; font-weight: 700; position: sticky; left: 0; background: var(--primary); z-index: 10; min-width: 250px;">Activity / Decision</th>
+                                <th style="padding: 1rem; text-align: center; font-weight: 700; min-width: 100px;">Head of Ops</th>
+                                <th style="padding: 1rem; text-align: center; font-weight: 700; min-width: 100px;">Head of D&T</th>
+                                <th style="padding: 1rem; text-align: center; font-weight: 700; min-width: 110px;">You (IR35)</th>
+                                <th style="padding: 1rem; text-align: center; font-weight: 700; min-width: 120px;">Cyber Security Lead</th>
+                                <th style="padding: 1rem; text-align: center; font-weight: 700; min-width: 120px;">Delivery Partner</th>
+                                <th style="padding: 1rem; text-align: center; font-weight: 700; min-width: 100px;">SD Manager</th>
+                                <th style="padding: 1rem; text-align: center; font-weight: 700; min-width: 100px;">SD Team</th>
+                                <th style="padding: 1rem; text-align: center; font-weight: 700; min-width: 130px;">Vendor Prof Services</th>
+                                <th style="padding: 1rem; text-align: center; font-weight: 700; min-width: 130px;">Communications</th>
+                                <th style="padding: 1rem; text-align: center; font-weight: 700; min-width: 80px;">DPO</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Programme Governance -->
+                            <tr style="background: #e0f2fe;">
+                                <td colspan="11" style="padding: 0.75rem 1rem; font-weight: 700; color: #075985;">PROGRAMME GOVERNANCE</td>
+                            </tr>
+                            <tr style="background: white; border-bottom: 1px solid var(--border);">
+                                <td style="padding: 0.75rem 1rem; position: sticky; left: 0; background: white; z-index: 5;">Programme Approval & Funding</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #dbeafe; font-weight: 700; color: #1e40af;">A</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #fef3c7;">C</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #f3e8ff;">I</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                            </tr>
+                            <tr style="background: var(--bg); border-bottom: 1px solid var(--border);">
+                                <td style="padding: 0.75rem 1rem; position: sticky; left: 0; background: var(--bg); z-index: 5;">Overall Programme Delivery</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #dbeafe; font-weight: 700; color: #1e40af;">A</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #fef3c7;">C</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #dcfce7; font-weight: 700; color: #065f46;">R</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #f3e8ff;">I</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #dcfce7; font-weight: 700; color: #065f46;">R</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #f3e8ff;">I</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #f3e8ff;">I</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                            </tr>
+                            <tr style="background: white; border-bottom: 1px solid var(--border);">
+                                <td style="padding: 0.75rem 1rem; position: sticky; left: 0; background: white; z-index: 5;">Executive Reporting (to GM)</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #dcfce7; font-weight: 700; color: #065f46;">R</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #fef3c7;">C</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #fef3c7;">C</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #fef3c7;">C</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                            </tr>
+                            
+                            <!-- Vendor Management -->
+                            <tr style="background: #dcfce7;">
+                                <td colspan="11" style="padding: 0.75rem 1rem; font-weight: 700; color: #065f46;">VENDOR MANAGEMENT</td>
+                            </tr>
+                            <tr style="background: var(--bg); border-bottom: 1px solid var(--border);">
+                                <td style="padding: 0.75rem 1rem; position: sticky; left: 0; background: var(--bg); z-index: 5;">Vendor Selection & Procurement</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #dbeafe; font-weight: 700; color: #1e40af;">A</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #fef3c7;">C</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #fef3c7;">C</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #fef3c7;">C</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #dcfce7; font-weight: 700; color: #065f46;">R</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                            </tr>
+                            <tr style="background: white; border-bottom: 1px solid var(--border);">
+                                <td style="padding: 0.75rem 1rem; position: sticky; left: 0; background: white; z-index: 5;">Vendor Delivery Management</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #fef3c7;">C</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #f3e8ff;">I</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #dcfce7; font-weight: 700; color: #065f46;">R</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #fef3c7;">C</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #dbeafe; font-weight: 700; color: #1e40af;">A</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #f3e8ff;">I</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #dcfce7; font-weight: 700; color: #065f46;">R</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                            </tr>
+                            <tr style="background: var(--bg); border-bottom: 1px solid var(--border);">
+                                <td style="padding: 0.75rem 1rem; position: sticky; left: 0; background: var(--bg); z-index: 5;">Technical Implementation</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #f3e8ff;">I</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #fef3c7;">C</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #dbeafe; font-weight: 700; color: #1e40af;">A</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #dcfce7; font-weight: 700; color: #065f46;">R</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                            </tr>
+                            
+                            <!-- Security & Compliance -->
+                            <tr style="background: #fef3c7;">
+                                <td colspan="11" style="padding: 0.75rem 1rem; font-weight: 700; color: #92400e;">SECURITY & COMPLIANCE</td>
+                            </tr>
+                            <tr style="background: white; border-bottom: 1px solid var(--border);">
+                                <td style="padding: 0.75rem 1rem; position: sticky; left: 0; background: white; z-index: 5;">Security Architecture Review</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #dbeafe; font-weight: 700; color: #1e40af;">A</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #f3e8ff;">I</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #f3e8ff;">I</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #dcfce7; font-weight: 700; color: #065f46;">R</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #fef3c7;">C</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #fef3c7;">C</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #fef3c7;">C</td>
+                            </tr>
+                            <tr style="background: var(--bg); border-bottom: 1px solid var(--border);">
+                                <td style="padding: 0.75rem 1rem; position: sticky; left: 0; background: var(--bg); z-index: 5;">Data Privacy Compliance</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #dbeafe; font-weight: 700; color: #1e40af;">A</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #f3e8ff;">I</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #fef3c7;">C</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #f3e8ff;">I</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #fef3c7;">C</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #dcfce7; font-weight: 700; color: #065f46;">R</td>
+                            </tr>
+                            
+                            <!-- Service Desk & Support -->
+                            <tr style="background: #e0f2fe;">
+                                <td colspan="11" style="padding: 0.75rem 1rem; font-weight: 700; color: #075985;">SERVICE DESK & SUPPORT</td>
+                            </tr>
+                            <tr style="background: white; border-bottom: 1px solid var(--border);">
+                                <td style="padding: 0.75rem 1rem; position: sticky; left: 0; background: white; z-index: 5;">Service Desk Training</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #fef3c7;">C</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #fef3c7;">C</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #dcfce7; font-weight: 700; color: #065f46;">R</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #dbeafe; font-weight: 700; color: #1e40af;">A</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #f3e8ff;">I</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #dcfce7; font-weight: 700; color: #065f46;">R</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                            </tr>
+                            <tr style="background: var(--bg); border-bottom: 1px solid var(--border);">
+                                <td style="padding: 0.75rem 1rem; position: sticky; left: 0; background: var(--bg); z-index: 5;">Operationalization & Handover</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #dbeafe; font-weight: 700; color: #1e40af;">A</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #f3e8ff;">I</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #dcfce7; font-weight: 700; color: #065f46;">R</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #fef3c7;">C</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #dcfce7; font-weight: 700; color: #065f46;">R</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #dcfce7; font-weight: 700; color: #065f46;">R</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #f3e8ff;">I</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #fef3c7;">C</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                            </tr>
+                            <tr style="background: white; border-bottom: 1px solid var(--border);">
+                                <td style="padding: 0.75rem 1rem; position: sticky; left: 0; background: white; z-index: 5;">BAU Support (Post Go-Live)</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #dbeafe; font-weight: 700; color: #1e40af;">A</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #dcfce7; font-weight: 700; color: #065f46;">R</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                            </tr>
+                            
+                            <!-- User Communications -->
+                            <tr style="background: #f3e8ff;">
+                                <td colspan="11" style="padding: 0.75rem 1rem; font-weight: 700; color: #6b21a8;">USER COMMUNICATIONS</td>
+                            </tr>
+                            <tr style="background: var(--bg); border-bottom: 1px solid var(--border);">
+                                <td style="padding: 0.75rem 1rem; position: sticky; left: 0; background: var(--bg); z-index: 5;">User Communication Strategy</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #dbeafe; font-weight: 700; color: #1e40af;">A</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #fef3c7;">C</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #fef3c7;">C</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #fef3c7;">C</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #fef3c7;">C</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #dcfce7; font-weight: 700; color: #065f46;">R</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #fef3c7;">C</td>
+                            </tr>
+                            <tr style="background: white; border-bottom: 1px solid var(--border);">
+                                <td style="padding: 0.75rem 1rem; position: sticky; left: 0; background: white; z-index: 5;">Communications Execution</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #fef3c7;">C</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #fef3c7;">C</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #f3e8ff;">I</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #fef3c7;">C</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                                <td style="padding: 0.75rem; text-align: center;">-</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #dcfce7; font-weight: 700; color: #065f46;">R</td>
+                                <td style="padding: 0.75rem; text-align: center; background: #fef3c7;">C</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div style="background: #e0f2fe; border-left: 4px solid #0ea5e9; padding: 1.5rem; border-radius: 8px; margin-top: 2rem;">
+                    <h4 style="color: #075985; font-weight: 700; margin-bottom: 0.5rem;">💡 Key Observation - Scope Reality</h4>
+                    <p style="color: #0c4a6e; font-size: 0.95rem; margin-bottom: 0.5rem;"><strong>Your IR35 contract is funded for Security Platform Rollout</strong> (the 6 vendors managed by Delivery Partner: Harmonic, CrowdStrike, JAMF, Abnormal Security, Cloudflare x2).</p>
+                    <p style="color: #0c4a6e; font-size: 0.95rem; margin-bottom: 0.5rem;"><strong>However, you're coordinating all 10 workstreams</strong> including InTune, Windows 11, Nutanix, and User Communications due to programme complexity and interconnected dependencies.</p>
+                    <p style="color: #0c4a6e; font-size: 0.95rem;">This RACI reflects your actual delivery scope across the full programme. The security platforms are your contracted focus, but delivery requires coordinating the entire ecosystem.</p>
+                </div>
+            </div>
+            
+            <!-- Risks View -->
+            <div id="risks-view" class="view">
+                <div style="margin-bottom: 2rem;">
+                    <h2 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 0.5rem;">Programme Risk Register</h2>
+                    <p style="color: var(--text-muted);">Key risks identified from governance structure and delivery complexity</p>
+                </div>
+                
+                <div style="background: #fee2e2; border-left: 4px solid var(--danger); padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem;">
+                    <h3 style="color: #991b1b; font-weight: 700; margin-bottom: 0.5rem;">🚨 CRITICAL: Executive Expectation Mismatch</h3>
+                    <p style="color: #7f1d1d; font-size: 0.95rem; margin-bottom: 0.5rem;"><strong>Head of Operations promised General Manager delivery by Dec 2025.</strong></p>
+                    <p style="color: #7f1d1d; font-size: 0.95rem;"><strong>Current timeline shows completion in May 2026 (5-month delay)</strong> - This is the programme's #1 risk and needs immediate executive alignment.</p>
+                </div>
+                
+                <div style="display: grid; gap: 1.5rem;">
+                    <!-- Risk 1 - MOST CRITICAL -->
+                    <div style="background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3); border: 3px solid #dc2626;">
+                        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+                            <div>
+                                <span style="background: #dc2626; color: white; padding: 0.5rem 1rem; border-radius: 999px; font-size: 0.85rem; font-weight: 700;">🚨 CRITICAL</span>
+                                <span style="background: #f3e8ff; color: #6b21a8; padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; margin-left: 0.5rem;">EXECUTIVE COMMITMENT</span>
+                            </div>
+                        </div>
+                        <h4 style="font-weight: 700; font-size: 1.2rem; margin-bottom: 0.75rem; color: #dc2626;">Missed Executive Commitment - GM Expects Dec 2025 Delivery</h4>
+                        <p style="color: var(--text); margin-bottom: 1rem; font-weight: 600;"><strong>Issue:</strong> Head of Operations committed to General Manager that all tools would be delivered by December 2025. Current realistic timeline shows:</p>
+                        <div style="background: #fef2f2; padding: 1rem; border-radius: 6px; margin-bottom: 1rem; border-left: 3px solid #dc2626;">
+                            <ul style="font-size: 0.95rem; color: #7f1d1d; margin-left: 1.5rem; line-height: 2;">
+                                <li><strong>Harmonic:</strong> PO not approved until Jan 2026, delivery May 2026 (5 months late)</li>
+                                <li><strong>Most vendors:</strong> Operationalization April-May 2026 (4-5 months late)</li>
+                                <li><strong>Only exception:</strong> Windows 11 comms going out this week as scheduled</li>
+                            </ul>
+                        </div>
+                        <p style="color: var(--text-muted); margin-bottom: 1rem;"><strong>Impact:</strong> GM credibility damage, potential budget/resource withdrawal, Head of Ops accountability, programme cancellation risk, loss of organizational trust in IT delivery.</p>
+                        <div style="background: #fef3c7; padding: 1rem; border-radius: 6px; margin-bottom: 1rem;">
+                            <p style="font-size: 0.9rem; color: #78350f; margin-bottom: 0.5rem;"><strong>⚠️ Why This Happened:</strong></p>
+                            <ul style="font-size: 0.9rem; color: #78350f; margin-left: 1.5rem; line-height: 1.8;">
+                                <li>Projects were in-flight when commitment made - timelines not validated</li>
+                                <li>Change freeze (20 Dec - 2 Jan) not factored in</li>
+                                <li>Vendor dependencies (e.g., CrowdStrike gating others) not considered</li>
+                                <li>Service Desk training, operationalization time not included</li>
+                                <li>Harmonic PO approval delay pushed everything back</li>
+                            </ul>
+                        </div>
+                        <div style="background: #dcfce7; padding: 1rem; border-radius: 6px;">
+                            <p style="font-size: 0.9rem; color: #065f46; margin-bottom: 0.5rem;"><strong>URGENT Mitigation (This Week):</strong></p>
+                            <ul style="font-size: 0.9rem; color: #065f46; margin-left: 1.5rem; line-height: 1.8;">
+                                <li><strong>Immediate:</strong> Head of Ops needs to reset expectations with GM using this tracker as evidence</li>
+                                <li><strong>Present realistic timeline:</strong> Show May 2026 completion with clear dependencies and constraints</li>
+                                <li><strong>Offer phased delivery:</strong> Some tools operational earlier (e.g., CrowdStrike Mar, JAMF Apr) vs. full programme completion</li>
+                                <li><strong>Explain "delivered" vs "operationalized":</strong> Tools can be "delivered" but not yet supported by Service Desk</li>
+                                <li><strong>Request decision:</strong> Accept May timeline OR descope to meet Dec (which vendors are must-have?)</li>
+                                <li><strong>Document formally:</strong> Get GM sign-off on revised timeline to prevent future disputes</li>
+                                <li><strong>Communication plan:</strong> How/when does this get communicated to broader organization?</li>
+                            </ul>
+                        </div>
+                        <div style="background: #fee2e2; padding: 1rem; border-radius: 6px; margin-top: 1rem;">
+                            <p style="font-size: 0.9rem; color: #7f1d1d; font-weight: 600;">⏰ THIS CONVERSATION CANNOT WAIT - Every week of delay makes the gap worse and reduces options</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Risk 2 -->
+                    <div style="background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-left: 4px solid #dc2626;">
+                        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+                            <div>
+                                <span style="background: #fee2e2; color: #991b1b; padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700;">HIGH</span>
+                                <span style="background: #f3e8ff; color: #6b21a8; padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; margin-left: 0.5rem;">GOVERNANCE</span>
+                            </div>
+                        </div>
+                        <h4 style="font-weight: 700; font-size: 1.1rem; margin-bottom: 0.75rem;">Unclear Decision Rights & Escalation Paths</h4>
+                        <p style="color: var(--text-muted); margin-bottom: 1rem;"><strong>Issue:</strong> Head of Operations owns programme but HoDT is only informed/consulted. This creates ambiguity when decisions need to be made or escalated, especially with HoDT's title suggesting delivery responsibility.</p>
+                        <div style="background: var(--bg); padding: 1rem; border-radius: 6px;">
+                            <p style="font-size: 0.9rem; color: var(--text); margin-bottom: 0.5rem;"><strong>Mitigation:</strong></p>
+                            <ul style="font-size: 0.9rem; color: var(--text-muted); margin-left: 1.5rem; line-height: 1.8;">
+                                <li>Document RACI matrix explicitly defining decision authority</li>
+                                <li>Establish weekly sync between Head of Ops, HoDT, and you</li>
+                                <li>Create escalation protocol with clear thresholds</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <!-- Risk 2 -->
+                    <div style="background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-left: 4px solid #dc2626;">
+                        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+                            <div>
+                                <span style="background: #fee2e2; color: #991b1b; padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700;">HIGH</span>
+                                <span style="background: #dbeafe; color: #1e40af; padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; margin-left: 0.5rem;">DELIVERY PARTNER</span>
+                            </div>
+                        </div>
+                        <h4 style="font-weight: 700; font-size: 1.1rem; margin-bottom: 0.75rem;">Single Point of Failure - Delivery Partner Managing 7 Workstreams</h4>
+                        <p style="color: var(--text-muted); margin-bottom: 1rem;"><strong>Issue:</strong> Delivery Partner manages 6 security platforms + Nutanix (treated separately). If Delivery Partner has resource constraints, prioritization conflicts, or quality issues, 7 of your 10 workstreams are at risk.</p>
+                        <div style="background: var(--bg); padding: 1rem; border-radius: 6px;">
+                            <p style="font-size: 0.9rem; color: var(--text); margin-bottom: 0.5rem;"><strong>Mitigation:</strong></p>
+                            <ul style="font-size: 0.9rem; color: var(--text-muted); margin-left: 1.5rem; line-height: 1.8;">
+                                <li>Weekly status reviews with Delivery Partner leadership</li>
+                                <li>Escalation path defined if vendor performance drops</li>
+                                <li>Request visibility into Delivery Partner's resource allocation</li>
+                                <li>Build contingency into timelines for Partner-managed vendors</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <!-- Risk 3 -->
+                    <div style="background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-left: 4px solid #dc2626;">
+                        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+                            <div>
+                                <span style="background: #fee2e2; color: #991b1b; padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700;">HIGH</span>
+                                <span style="background: #dbeafe; color: #1e40af; padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; margin-left: 0.5rem;">DELIVERY PARTNER</span>
+                            </div>
+                        </div>
+                        <h4 style="font-weight: 700; font-size: 1.1rem; margin-bottom: 0.75rem;">Nutanix Treated as "Separate Stream" - Potential Deprioritization</h4>
+                        <p style="color: var(--text-muted); margin-bottom: 1rem;"><strong>Issue:</strong> Nutanix has hard deadline (2nd week March) but is managed by same Delivery Partner as "separate stream" from security platforms. Risk of Nutanix being deprioritized or under-resourced vs. security work.</p>
+                        <div style="background: var(--bg); padding: 1rem; border-radius: 6px;">
+                            <p style="font-size: 0.9rem; color: var(--text); margin-bottom: 0.5rem;"><strong>Mitigation:</strong></p>
+                            <ul style="font-size: 0.9rem; color: var(--text-muted); margin-left: 1.5rem; line-height: 1.8;">
+                                <li>Separate governance calls for Nutanix (weekly)</li>
+                                <li>Confirm dedicated resources from Delivery Partner for Nutanix</li>
+                                <li>Flag hard March deadline in all Partner communications</li>
+                                <li>Monthly review of Nutanix progress vs. security platforms</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <!-- Risk 4 -->
+                    <div style="background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-left: 4px solid #ea580c;">
+                        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+                            <div>
+                                <span style="background: #ffedd5; color: #9a3412; padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700;">MEDIUM-HIGH</span>
+                                <span style="background: #fef3c7; color: #92400e; padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; margin-left: 0.5rem;">DEPENDENCIES</span>
+                            </div>
+                        </div>
+                        <h4 style="font-weight: 700; font-size: 1.1rem; margin-bottom: 0.75rem;">Cross-Vendor Dependencies - CrowdStrike Gating Multiple Workstreams</h4>
+                        <p style="color: var(--text-muted); margin-bottom: 1rem;"><strong>Issue:</strong> CrowdStrike pilot (Feb) is a dependency for InTune pilot and Windows 11 pilot. Delay in CrowdStrike cascades to 2+ other critical workstreams.</p>
+                        <div style="background: var(--bg); padding: 1rem; border-radius: 6px;">
+                            <p style="font-size: 0.9rem; color: var(--text); margin-bottom: 0.5rem;"><strong>Mitigation:</strong></p>
+                            <ul style="font-size: 0.9rem; color: var(--text-muted); margin-left: 1.5rem; line-height: 1.8;">
+                                <li>CrowdStrike flagged as critical path item with Delivery Partner</li>
+                                <li>Weekly CrowdStrike status in February</li>
+                                <li>Contingency: Consider parallel InTune/Win11 pilots if CrowdStrike delayed</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <!-- Risk 5 -->
+                    <div style="background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-left: 4px solid #ea580c;">
+                        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+                            <div>
+                                <span style="background: #ffedd5; color: #9a3412; padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700;">MEDIUM-HIGH</span>
+                                <span style="background: #dcfce7; color: #065f46; padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; margin-left: 0.5rem;">CHANGE FREEZE</span>
+                            </div>
+                        </div>
+                        <h4 style="font-weight: 700; font-size: 1.1rem; margin-bottom: 0.75rem;">December-January Change Freeze Compresses Already Tight Timeline</h4>
+                        <p style="color: var(--text-muted); margin-bottom: 1rem;"><strong>Issue:</strong> 20 Dec - 2 Jan blackout removes 2 weeks from Month 1-2. Multiple vendors need to start work immediately but may lose momentum over holidays.</p>
+                        <div style="background: var(--bg); padding: 1rem; border-radius: 6px;">
+                            <p style="font-size: 0.9rem; color: var(--text); margin-bottom: 0.5rem;"><strong>Mitigation:</strong></p>
+                            <ul style="font-size: 0.9rem; color: var(--text-muted); margin-left: 1.5rem; line-height: 1.8;">
+                                <li>Front-load Dec work where possible (design, planning, docs)</li>
+                                <li>Explicit handover docs before Dec 20th for Jan restart</li>
+                                <li>Confirm all vendor resource availability post-Jan 2nd</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <!-- Risk 6 -->
+                    <div style="background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-left: 4px solid #ea580c;">
+                        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+                            <div>
+                                <span style="background: #ffedd5; color: #9a3412; padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700;">MEDIUM-HIGH</span>
+                                <span style="background: #e0f2fe; color: #075985; padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; margin-left: 0.5rem;">3RD PARTY SD</span>
+                            </div>
+                        </div>
+                        <h4 style="font-weight: 700; font-size: 1.1rem; margin-bottom: 0.75rem;">3rd Party Service Desk Readiness - 9 New Platforms in 6 Months</h4>
+                        <p style="color: var(--text-muted); margin-bottom: 1rem;"><strong>Issue:</strong> External Service Desk team needs to be trained on 9 new/updated platforms (some unfamiliar). Risk of inadequate preparation leading to poor user support post-go-live.</p>
+                        <div style="background: var(--bg); padding: 1rem; border-radius: 6px;">
+                            <p style="font-size: 0.9rem; color: var(--text); margin-bottom: 0.5rem;"><strong>Mitigation:</strong></p>
+                            <ul style="font-size: 0.9rem; color: var(--text-muted); margin-left: 1.5rem; line-height: 1.8;">
+                                <li>Early awareness sessions (already planned)</li>
+                                <li>Hands-on labs, not just presentation-based training</li>
+                                <li>Shadow support period with vendor hypercare</li>
+                                <li>Monthly SD capability review with 3rd party management</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <!-- Risk 7 -->
+                    <div style="background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-left: 4px solid #ea580c;">
+                        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+                            <div>
+                                <span style="background: #ffedd5; color: #9a3412; padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700;">MEDIUM-HIGH</span>
+                                <span style="background: #fef3c7; color: #92400e; padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; margin-left: 0.5rem;">CRITICAL USERS</span>
+                            </div>
+                        </div>
+                        <h4 style="font-weight: 700; font-size: 1.1rem; margin-bottom: 0.75rem;">Critical User Groups - VPN & Travelers Cannot Experience Downtime</h4>
+                        <p style="color: var(--text-muted); margin-bottom: 1rem;"><strong>Issue:</strong> Field teams and frequent travelers are business-critical. Hard deadline 1st week Feb for VPN and laptop testing. Any failure impacts revenue-generating activities.</p>
+                        <div style="background: var(--bg); padding: 1rem; border-radius: 6px;">
+                            <p style="font-size: 0.9rem; color: var(--text); margin-bottom: 0.5rem;"><strong>Mitigation:</strong></p>
+                            <ul style="font-size: 0.9rem; color: var(--text-muted); margin-left: 1.5rem; line-height: 1.8;">
+                                <li>Identify and engage critical user representatives early (Jan)</li>
+                                <li>Pilot testing with actual field team members</li>
+                                <li>Rollback plan if issues discovered in Feb testing</li>
+                                <li>Executive communication on importance of Feb deadline</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
             </div>
             
             <!-- Vendor Management View -->
@@ -1028,7 +1633,7 @@
                 id: 1,
                 name: 'Harmonic',
                 category: 'AI Security',
-                stakeholders: ['Head of IT Ops', 'Security Operations', 'Procurement'],
+                stakeholders: ['Head of Delivery & Transformation', 'Delivery Manager (You)', 'Delivery Partner', 'Security Operations', 'Procurement'],
                 deliverables: [
                     { id: 1, name: 'PO Approval (delayed to Jan)', start: 2, end: 2, type: 'milestone', dependencies: [] },
                     { id: 2, name: 'Customisation Requirements', start: 2, end: 3, type: 'standard', dependencies: [1] },
@@ -1042,7 +1647,7 @@
                 id: 2,
                 name: 'Cloudflare Interna',
                 category: 'Network Security - Internal Access',
-                stakeholders: ['Head of IT Ops', 'Network Security Lead', 'CloudOps Engineer'],
+                stakeholders: ['Head of Delivery & Transformation', 'Delivery Manager (You)', 'Delivery Partner', 'Network Security Lead', 'CloudOps Engineer'],
                 deliverables: [
                     { id: 7, name: 'AWS VPC Setup', start: 1, end: 1, type: 'standard', dependencies: [] },
                     { id: 8, name: 'VM Provisioning (AWS)', start: 1, end: 1, type: 'standard', dependencies: [7] },
@@ -1062,7 +1667,7 @@
                 id: 3,
                 name: 'Cloudflare External',
                 category: 'Network Security - External',
-                stakeholders: ['Head of IT Ops', 'Network Security Lead', 'CloudOps Engineer'],
+                stakeholders: ['Head of Delivery & Transformation', 'Delivery Manager (You)', 'Delivery Partner', 'Network Security Lead', 'CloudOps Engineer'],
                 deliverables: [
                     { id: 16, name: 'Kickoff & Discovery', start: 1, end: 2, type: 'standard', dependencies: [] },
                     { id: 17, name: 'DNS & WAF Configuration', start: 2, end: 3, type: 'standard', dependencies: [16] },
@@ -1076,7 +1681,7 @@
                 id: 4,
                 name: 'InTune',
                 category: 'Endpoint Management - MDM (350 Windows + Mobile)',
-                stakeholders: ['Head of IT Ops', 'Endpoint Manager', 'Service Desk Manager'],
+                stakeholders: ['Head of Delivery & Transformation', 'Delivery Manager (You)', 'Head of IT Ops', 'Endpoint Manager', 'Service Desk Manager'],
                 deliverables: [
                     { id: 22, name: 'Policy Configuration', start: 1, end: 2, type: 'standard', dependencies: [] },
                     { id: 23, name: 'App Deployment Setup', start: 2, end: 2, type: 'standard', dependencies: [22] },
@@ -1093,7 +1698,7 @@
                 id: 5,
                 name: 'JAMF',
                 category: 'Endpoint Management - Apple (50+ MacBooks)',
-                stakeholders: ['Head of IT Ops', 'Endpoint Manager', 'Mac Admin'],
+                stakeholders: ['Head of Delivery & Transformation', 'Delivery Manager (You)', 'Delivery Partner', 'Endpoint Manager', 'Mac Admin'],
                 deliverables: [
                     { id: 29, name: 'Kickoff & Requirements', start: 1, end: 1, type: 'standard', dependencies: [] },
                     { id: 30, name: 'JAMF Pro Configuration', start: 1, end: 2, type: 'standard', dependencies: [29] },
@@ -1107,7 +1712,7 @@
                 id: 6,
                 name: 'CrowdStrike',
                 category: 'Endpoint Security - EDR (350 Win + 50 Mac)',
-                stakeholders: ['Head of IT Ops', 'Security Operations', 'CISO'],
+                stakeholders: ['Head of Delivery & Transformation', 'Delivery Manager (You)', 'Delivery Partner', 'Security Operations', 'CISO'],
                 deliverables: [
                     { id: 35, name: 'Kickoff & Planning', start: 2, end: 2, type: 'standard', dependencies: [] },
                     { id: 36, name: 'Sensor Deployment Prep', start: 2, end: 3, type: 'standard', dependencies: [35] },
@@ -1122,7 +1727,7 @@
                 id: 7,
                 name: 'Abnormal Security',
                 category: 'Email Security - AI Threat Detection',
-                stakeholders: ['Head of IT Ops', 'Security Operations', 'Email Admin'],
+                stakeholders: ['Head of Delivery & Transformation', 'Delivery Manager (You)', 'Delivery Partner', 'Security Operations', 'Email Admin'],
                 deliverables: [
                     { id: 42, name: 'Kickoff & Integration Plan', start: 2, end: 2, type: 'standard', dependencies: [] },
                     { id: 43, name: 'Email Integration Setup', start: 2, end: 3, type: 'standard', dependencies: [42] },
@@ -1136,7 +1741,7 @@
                 id: 8,
                 name: 'Windows 11 Rollout',
                 category: 'OS Upgrade - 100 Users (of ~400 total)',
-                stakeholders: ['Head of IT Ops', 'Desktop Engineering', 'Service Desk Manager', 'App Owners'],
+                stakeholders: ['Head of Delivery & Transformation', 'Delivery Manager (You)', 'Head of IT Ops', 'Desktop Engineering', 'Service Desk Manager', 'App Owners'],
                 deliverables: [
                     { id: 48, name: 'Hardware Assessment', start: 1, end: 1, type: 'standard', dependencies: [] },
                     { id: 49, name: 'Image Build & Testing', start: 1, end: 2, type: 'standard', dependencies: [48] },
@@ -1154,7 +1759,7 @@
                 id: 9,
                 name: 'Nutanix Server Migration',
                 category: 'Infrastructure - Managed Service (80 Servers)',
-                stakeholders: ['Head of IT Ops', 'Infrastructure Lead', 'CloudOps Engineer', 'App Owners', 'Delivery Partner'],
+                stakeholders: ['Head of Delivery & Transformation', 'Delivery Manager (You)', 'Infrastructure Lead', 'CloudOps Engineer', 'App Owners', 'Nutanix Delivery Partner'],
                 deliverables: [
                     { id: 56, name: 'Discovery - Identify App Owners', start: 1, end: 1, type: 'standard', dependencies: [] },
                     { id: 57, name: 'App Owner Notifications', start: 1, end: 1, type: 'comms', dependencies: [56] },
@@ -1174,7 +1779,7 @@
                 id: 10,
                 name: 'User Communications',
                 category: 'Change Management & Comms',
-                stakeholders: ['DPO', 'Head of IT Ops', 'Service Desk Manager', 'Communications Team'],
+                stakeholders: ['DPO', 'Head of Delivery & Transformation', 'Delivery Manager (You)', 'Service Desk Manager', 'Communications Team'],
                 deliverables: [
                     { id: 65, name: 'Win11 Comms - Week of 8 Dec', start: 1, end: 1, type: 'comms', dependencies: [] },
                     { id: 66, name: 'DPO Security Updates Comms (pre-Xmas)', start: 1, end: 1, type: 'comms', dependencies: [] },
@@ -1226,6 +1831,7 @@
             document.getElementById(`${tabName}-view`).classList.add('active');
             
             if (tabName === 'swimlane') renderSwimlane();
+            if (tabName === 'gantt') renderGantt();
             if (tabName === 'vendors') renderVendorGrid();
             if (tabName === 'training') renderTraining();
             if (tabName === 'sdreadiness') renderSDReadiness();
@@ -1292,6 +1898,113 @@
                 
                 container.appendChild(swimlane);
             });
+        }
+        
+        // Render Gantt Chart
+        function renderGantt() {
+            const container = document.getElementById('gantt-container');
+            const filter = document.getElementById('gantt-filter')?.value || 'all';
+            container.innerHTML = '';
+            
+            // Collect all deliverables
+            let allDeliverables = [];
+            vendors.forEach(vendor => {
+                vendor.deliverables.forEach(deliverable => {
+                    allDeliverables.push({
+                        ...deliverable,
+                        vendorName: vendor.name,
+                        vendorId: vendor.id
+                    });
+                });
+            });
+            
+            // Apply filter
+            if (filter === 'milestones') {
+                allDeliverables = allDeliverables.filter(d => d.type === 'milestone' || d.name.includes('HARD DEADLINE'));
+            } else if (filter === 'dependencies') {
+                allDeliverables = allDeliverables.filter(d => d.dependencies.length > 0);
+            }
+            
+            // Sort by start date, then vendor
+            allDeliverables.sort((a, b) => {
+                if (a.start !== b.start) return a.start - b.start;
+                return a.vendorName.localeCompare(b.vendorName);
+            });
+            
+            // Create header
+            const header = document.createElement('div');
+            header.style.cssText = 'display: grid; grid-template-columns: 250px 200px 100px 100px 1fr; gap: 1rem; padding: 1rem; background: var(--primary); color: white; font-weight: 700; border-radius: 8px 8px 0 0;';
+            header.innerHTML = `
+                <div>Deliverable</div>
+                <div>Vendor</div>
+                <div>Start</div>
+                <div>End</div>
+                <div>Timeline</div>
+            `;
+            container.appendChild(header);
+            
+            // Create rows
+            allDeliverables.forEach((deliverable, index) => {
+                const row = document.createElement('div');
+                row.style.cssText = `display: grid; grid-template-columns: 250px 200px 100px 100px 1fr; gap: 1rem; padding: 1rem; border-bottom: 1px solid var(--border); background: ${index % 2 === 0 ? 'white' : 'var(--bg)'};`;
+                
+                // Get dependency info
+                let depInfo = '';
+                if (deliverable.dependencies.length > 0) {
+                    const depNames = deliverable.dependencies.map(depId => {
+                        for (let v of vendors) {
+                            const dep = v.deliverables.find(d => d.id === depId);
+                            if (dep) return `${v.name}: ${dep.name}`;
+                        }
+                    }).filter(Boolean);
+                    depInfo = `<div style="font-size: 0.75rem; color: var(--warning); margin-top: 0.25rem;">🔗 Depends on: ${depNames.join(', ')}</div>`;
+                }
+                
+                const isHardDeadline = deliverable.name.includes('HARD DEADLINE');
+                const nameStyle = isHardDeadline ? 'color: var(--danger); font-weight: 700;' : '';
+                
+                // Create timeline bar
+                const barWidth = ((deliverable.end - deliverable.start + 1) / 6) * 100;
+                const barLeft = ((deliverable.start - 1) / 6) * 100;
+                
+                const typeColors = {
+                    standard: 'var(--accent)',
+                    milestone: 'var(--warning)',
+                    training: 'var(--success)',
+                    comms: '#8b5cf6'
+                };
+                
+                const barColor = isHardDeadline ? 'var(--danger)' : typeColors[deliverable.type] || 'var(--accent)';
+                
+                row.innerHTML = `
+                    <div>
+                        <div style="${nameStyle}">${deliverable.name}</div>
+                        ${depInfo}
+                    </div>
+                    <div style="color: var(--text-muted);">${deliverable.vendorName}</div>
+                    <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.85rem;">${monthNames[deliverable.start]}</div>
+                    <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.85rem;">${monthNames[deliverable.end]}</div>
+                    <div style="position: relative; height: 30px;">
+                        <div style="position: absolute; left: ${barLeft}%; width: ${barWidth}%; height: 100%; background: ${barColor}; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: white; font-size: 0.7rem; font-weight: 600;">
+                            ${deliverable.type === 'milestone' || isHardDeadline ? '◆' : ''}
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(row);
+            });
+            
+            // Add summary
+            const summary = document.createElement('div');
+            summary.style.cssText = 'margin-top: 2rem; padding: 1.5rem; background: var(--bg); border-radius: 8px;';
+            summary.innerHTML = `
+                <h4 style="font-weight: 700; margin-bottom: 0.5rem;">Chart Summary</h4>
+                <p style="color: var(--text-muted);">
+                    Showing <strong>${allDeliverables.length} deliverables</strong> 
+                    ${filter === 'milestones' ? '(milestones only)' : filter === 'dependencies' ? '(with dependencies only)' : '(all items)'}
+                </p>
+            `;
+            container.appendChild(summary);
         }
         
         // Render Vendor Grid
