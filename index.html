@@ -179,11 +179,49 @@
             color: var(--text-muted);
         }
         
+        .vendor-stakeholders {
+            font-size: 0.75rem;
+            color: var(--accent);
+            margin-top: 0.25rem;
+            line-height: 1.4;
+        }
+        
+        .vendor-stakeholders strong {
+            font-weight: 600;
+            display: block;
+            margin-bottom: 0.125rem;
+        }
+        
         .timeline-cell {
             background: var(--card);
             padding: 0.75rem;
             min-height: 80px;
             position: relative;
+        }
+        
+        .timeline-cell.blackout {
+            background: repeating-linear-gradient(
+                45deg,
+                #fff5f5,
+                #fff5f5 10px,
+                #ffe5e5 10px,
+                #ffe5e5 20px
+            );
+            border: 1px dashed var(--danger);
+        }
+        
+        .timeline-cell.blackout::before {
+            content: '⚠️ BLACKOUT';
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            font-size: 0.65rem;
+            color: var(--danger);
+            font-weight: 700;
+            background: white;
+            padding: 2px 6px;
+            border-radius: 3px;
+            border: 1px solid var(--danger);
         }
         
         .deliverable {
@@ -219,6 +257,23 @@
         .deliverable.training {
             background: var(--success);
             border-left: 4px solid #059669;
+        }
+        
+        .deliverable.comms {
+            background: #8b5cf6;
+            border-left: 4px solid #6d28d9;
+        }
+        
+        .deliverable.hard-deadline {
+            background: var(--danger);
+            border: 2px solid #991b1b;
+            font-weight: 700;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
         }
         
         /* Vendor Management View */
@@ -690,7 +745,10 @@
             <button class="tab active" onclick="switchTab('swimlane')">Swimlane Timeline</button>
             <button class="tab" onclick="switchTab('vendors')">Vendor Management</button>
             <button class="tab" onclick="switchTab('training')">Service Desk Training</button>
+            <button class="tab" onclick="switchTab('sdreadiness')">Service Desk Readiness</button>
             <button class="tab" onclick="switchTab('dependencies')">Dependencies</button>
+            <button class="tab" onclick="switchTab('stakeholders')">Stakeholders</button>
+            <button class="tab" onclick="switchTab('blackouts')">Blackout Periods</button>
         </div>
         
         <div class="content">
@@ -712,6 +770,10 @@
                             <div class="legend-label">Training Activity</div>
                         </div>
                         <div class="legend-item">
+                            <div class="legend-color" style="background: #8b5cf6;"></div>
+                            <div class="legend-label">Communications</div>
+                        </div>
+                        <div class="legend-item">
                             <div style="font-size: 1.25rem;">🔗</div>
                             <div class="legend-label">Has Dependencies</div>
                         </div>
@@ -720,12 +782,12 @@
                 
                 <div class="month-labels">
                     <div class="month-label"></div>
-                    <div class="month-label">Month 1</div>
-                    <div class="month-label">Month 2</div>
-                    <div class="month-label">Month 3</div>
-                    <div class="month-label">Month 4</div>
-                    <div class="month-label">Month 5</div>
-                    <div class="month-label">Month 6</div>
+                    <div class="month-label">Dec 2025</div>
+                    <div class="month-label">Jan 2026</div>
+                    <div class="month-label">Feb 2026</div>
+                    <div class="month-label">Mar 2026</div>
+                    <div class="month-label">Apr 2026</div>
+                    <div class="month-label">May 2026</div>
                 </div>
                 
                 <div class="swimlane-container" id="swimlane-container"></div>
@@ -771,6 +833,22 @@
                 </div>
             </div>
             
+            <!-- Service Desk Readiness View -->
+            <div id="sdreadiness-view" class="view">
+                <div style="margin-bottom: 2rem;">
+                    <h2 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 0.5rem;">Service Desk Readiness (3rd Party)</h2>
+                    <p style="color: var(--text-muted);">Advance notice and awareness sessions to prepare the external Service Desk team</p>
+                </div>
+                
+                <div style="background: #e0f2fe; border-left: 4px solid var(--accent); padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem;">
+                    <h3 style="color: #0369a1; margin-bottom: 0.5rem; font-size: 1.1rem;">📋 3rd Party Service Desk Context</h3>
+                    <p style="color: #075985; font-size: 0.95rem; margin-bottom: 0.5rem;"><strong>Already Aware:</strong> Windows 11 (they own this), JAMF (SME identified), Cloudflare</p>
+                    <p style="color: #075985; font-size: 0.95rem;"><strong>Need Advance Notice:</strong> Harmonic, CrowdStrike, InTune, Abnormal Security, Nutanix</p>
+                </div>
+                
+                <div id="sd-readiness-timeline" style="background: white; border-radius: 12px; padding: 2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1);"></div>
+            </div>
+            
             <!-- Dependencies View -->
             <div id="dependencies-view" class="view">
                 <div style="margin-bottom: 2rem;">
@@ -779,6 +857,35 @@
                 </div>
                 <div class="dependency-matrix">
                     <div class="dependency-list" id="dependency-list"></div>
+                </div>
+            </div>
+            
+            <!-- Stakeholders View -->
+            <div id="stakeholders-view" class="view">
+                <div style="margin-bottom: 2rem;">
+                    <h2 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 0.5rem;">Stakeholder Matrix</h2>
+                    <p style="color: var(--text-muted);">Overview of stakeholders involved across all vendors</p>
+                </div>
+                <div id="stakeholder-matrix" style="background: white; border-radius: 12px; padding: 2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1);"></div>
+            </div>
+            
+            <!-- Blackout Periods View -->
+            <div id="blackouts-view" class="view">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                    <div>
+                        <h2 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 0.5rem;">Global Blackout Periods</h2>
+                        <p style="color: var(--text-muted);">Key organizational dates when deployments should be avoided</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="openAddBlackoutModal()">+ Add Blackout Period</button>
+                </div>
+                
+                <div class="blackout-overview" style="background: white; border-radius: 12px; padding: 2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                    <div id="blackout-list"></div>
+                </div>
+                
+                <div style="background: #fef3c7; border-left: 4px solid var(--warning); padding: 1.5rem; border-radius: 8px; margin-top: 2rem;">
+                    <h3 style="color: #92400e; margin-bottom: 0.5rem; font-size: 1.1rem;">⚠️ Impact Assessment</h3>
+                    <p style="color: #78350f; font-size: 0.95rem;">Review the Swimlane Timeline to see which deliverables fall during blackout periods. Consider adjusting timelines or obtaining executive approval for critical deployments.</p>
                 </div>
             </div>
         </div>
@@ -799,6 +906,10 @@
                 <div class="form-group">
                     <label>Category</label>
                     <input type="text" id="vendor-category" placeholder="e.g., Cloud Infrastructure">
+                </div>
+                <div class="form-group">
+                    <label>Stakeholders (comma-separated)</label>
+                    <input type="text" id="vendor-stakeholders" placeholder="e.g., Head of IT Ops, Network Lead, CISO">
                 </div>
                 <div class="form-actions">
                     <button type="button" class="btn btn-secondary" onclick="closeModal('vendor-modal')">Cancel</button>
@@ -824,23 +935,23 @@
                 <div class="form-group">
                     <label>Start Month</label>
                     <select id="deliverable-start" required>
-                        <option value="1">Month 1</option>
-                        <option value="2">Month 2</option>
-                        <option value="3">Month 3</option>
-                        <option value="4">Month 4</option>
-                        <option value="5">Month 5</option>
-                        <option value="6">Month 6</option>
+                        <option value="1">Dec 2025</option>
+                        <option value="2">Jan 2026</option>
+                        <option value="3">Feb 2026</option>
+                        <option value="4">Mar 2026</option>
+                        <option value="5">Apr 2026</option>
+                        <option value="6">May 2026</option>
                     </select>
                 </div>
                 <div class="form-group">
                     <label>End Month</label>
                     <select id="deliverable-end" required>
-                        <option value="1">Month 1</option>
-                        <option value="2">Month 2</option>
-                        <option value="3">Month 3</option>
-                        <option value="4">Month 4</option>
-                        <option value="5">Month 5</option>
-                        <option value="6">Month 6</option>
+                        <option value="1">Dec 2025</option>
+                        <option value="2">Jan 2026</option>
+                        <option value="3">Feb 2026</option>
+                        <option value="4">Mar 2026</option>
+                        <option value="5">Apr 2026</option>
+                        <option value="6">May 2026</option>
                     </select>
                 </div>
                 <div class="form-group">
@@ -849,6 +960,7 @@
                         <option value="standard">Standard Deliverable</option>
                         <option value="milestone">Milestone</option>
                         <option value="training">Training Activity</option>
+                        <option value="comms">Communications</option>
                     </select>
                 </div>
                 <div class="form-group">
@@ -863,73 +975,247 @@
         </div>
     </div>
     
+    <!-- Blackout Period Modal -->
+    <div id="blackout-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add Blackout Period</h2>
+                <button class="close-btn" onclick="closeModal('blackout-modal')">×</button>
+            </div>
+            <form id="blackout-form">
+                <div class="form-group">
+                    <label>Period Name</label>
+                    <input type="text" id="blackout-name" placeholder="e.g., Year-End Freeze" required>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="blackout-description" rows="3" placeholder="Reason for blackout period"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Start Month</label>
+                    <select id="blackout-start" required>
+                        <option value="1">Dec 2025</option>
+                        <option value="2">Jan 2026</option>
+                        <option value="3">Feb 2026</option>
+                        <option value="4">Mar 2026</option>
+                        <option value="5">Apr 2026</option>
+                        <option value="6">May 2026</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>End Month</label>
+                    <select id="blackout-end" required>
+                        <option value="1">Dec 2025</option>
+                        <option value="2">Jan 2026</option>
+                        <option value="3">Feb 2026</option>
+                        <option value="4">Mar 2026</option>
+                        <option value="5">Apr 2026</option>
+                        <option value="6">May 2026</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('blackout-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Blackout Period</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
     <script>
         // Data Store
         let vendors = [
             {
                 id: 1,
-                name: 'Vendor A',
-                category: 'Cloud Infrastructure',
+                name: 'Harmonic',
+                category: 'AI Security',
+                stakeholders: ['Head of IT Ops', 'Security Operations', 'Procurement'],
                 deliverables: [
-                    { id: 1, name: 'Platform Setup', start: 1, end: 2, type: 'standard', dependencies: [] },
-                    { id: 2, name: 'Migration Complete', start: 2, end: 3, type: 'milestone', dependencies: [1] },
-                    { id: 3, name: 'SD Training', start: 4, end: 4, type: 'training', dependencies: [2] }
+                    { id: 1, name: 'PO Approval (delayed to Jan)', start: 2, end: 2, type: 'milestone', dependencies: [] },
+                    { id: 2, name: 'Customisation Requirements', start: 2, end: 3, type: 'standard', dependencies: [1] },
+                    { id: 3, name: 'Configuration & Testing', start: 3, end: 4, type: 'standard', dependencies: [2] },
+                    { id: 4, name: 'Pilot Deployment', start: 4, end: 5, type: 'milestone', dependencies: [3] },
+                    { id: 5, name: 'Service Desk Training', start: 5, end: 5, type: 'training', dependencies: [4] },
+                    { id: 6, name: 'Full Production Rollout', start: 6, end: 6, type: 'milestone', dependencies: [5] }
                 ]
             },
             {
                 id: 2,
-                name: 'Vendor B',
-                category: 'Security Solutions',
+                name: 'Cloudflare Interna',
+                category: 'Network Security - Internal Access',
+                stakeholders: ['Head of IT Ops', 'Network Security Lead', 'CloudOps Engineer'],
                 deliverables: [
-                    { id: 4, name: 'Security Config', start: 1, end: 3, type: 'standard', dependencies: [] },
-                    { id: 5, name: 'Compliance Audit', start: 3, end: 4, type: 'milestone', dependencies: [4] },
-                    { id: 6, name: 'SD Training', start: 4, end: 4, type: 'training', dependencies: [5] }
+                    { id: 7, name: 'AWS VPC Setup', start: 1, end: 1, type: 'standard', dependencies: [] },
+                    { id: 8, name: 'VM Provisioning (AWS)', start: 1, end: 1, type: 'standard', dependencies: [7] },
+                    { id: 9, name: 'Design & Architecture', start: 1, end: 2, type: 'standard', dependencies: [8] },
+                    { id: 10, name: 'Okta Integration Config', start: 2, end: 2, type: 'standard', dependencies: [9] },
+                    { id: 11, name: 'Tunnel Setup & Config', start: 2, end: 3, type: 'standard', dependencies: [10] },
+                    { id: 75, name: 'Internal Workers VPN Setup', start: 2, end: 3, type: 'standard', dependencies: [10] },
+                    { id: 76, name: 'Field Team VPN Setup (Critical)', start: 2, end: 3, type: 'standard', dependencies: [10] },
+                    { id: 77, name: 'HARD DEADLINE: VPN Testing Complete (1st week Feb)', start: 3, end: 3, type: 'milestone', dependencies: [75, 76] },
+                    { id: 12, name: 'Zero Trust Policies', start: 3, end: 4, type: 'standard', dependencies: [77] },
+                    { id: 13, name: 'Internal UAT', start: 4, end: 4, type: 'milestone', dependencies: [12] },
+                    { id: 14, name: 'Service Desk Training', start: 5, end: 5, type: 'training', dependencies: [13] },
+                    { id: 15, name: 'Production Cutover', start: 5, end: 6, type: 'milestone', dependencies: [14] }
                 ]
             },
             {
                 id: 3,
-                name: 'Vendor C',
-                category: 'Network Services',
+                name: 'Cloudflare External',
+                category: 'Network Security - External',
+                stakeholders: ['Head of IT Ops', 'Network Security Lead', 'CloudOps Engineer'],
                 deliverables: [
-                    { id: 7, name: 'Network Deploy', start: 1, end: 2, type: 'standard', dependencies: [] },
-                    { id: 8, name: 'Integration Test', start: 3, end: 4, type: 'milestone', dependencies: [7, 1] },
-                    { id: 9, name: 'SD Training', start: 5, end: 5, type: 'training', dependencies: [8] }
+                    { id: 16, name: 'Kickoff & Discovery', start: 1, end: 2, type: 'standard', dependencies: [] },
+                    { id: 17, name: 'DNS & WAF Configuration', start: 2, end: 3, type: 'standard', dependencies: [16] },
+                    { id: 18, name: 'DDoS Protection Setup', start: 3, end: 4, type: 'standard', dependencies: [17] },
+                    { id: 19, name: 'External Testing Complete', start: 4, end: 5, type: 'milestone', dependencies: [18] },
+                    { id: 20, name: 'Service Desk Training', start: 5, end: 5, type: 'training', dependencies: [19] },
+                    { id: 21, name: 'Go-Live', start: 6, end: 6, type: 'milestone', dependencies: [20] }
                 ]
             },
             {
                 id: 4,
-                name: 'Vendor D',
-                category: 'Application Platform',
+                name: 'InTune',
+                category: 'Endpoint Management - MDM (350 Windows + Mobile)',
+                stakeholders: ['Head of IT Ops', 'Endpoint Manager', 'Service Desk Manager'],
                 deliverables: [
-                    { id: 10, name: 'App Deployment', start: 1, end: 3, type: 'standard', dependencies: [] },
-                    { id: 11, name: 'UAT Complete', start: 3, end: 4, type: 'milestone', dependencies: [10] },
-                    { id: 12, name: 'SD Training', start: 4, end: 4, type: 'training', dependencies: [11] }
+                    { id: 22, name: 'Policy Configuration', start: 1, end: 2, type: 'standard', dependencies: [] },
+                    { id: 23, name: 'App Deployment Setup', start: 2, end: 2, type: 'standard', dependencies: [22] },
+                    { id: 82, name: 'Mobile Device Discovery & Count', start: 2, end: 2, type: 'standard', dependencies: [] },
+                    { id: 24, name: 'Pilot Group Rollout (20 users)', start: 3, end: 3, type: 'milestone', dependencies: [23, 37] },
+                    { id: 25, name: 'Service Desk Training', start: 3, end: 3, type: 'training', dependencies: [24] },
+                    { id: 26, name: 'Phase 1 Rollout (100 users)', start: 4, end: 4, type: 'milestone', dependencies: [25] },
+                    { id: 83, name: 'Mobile Device Enrollment (qty TBD)', start: 4, end: 5, type: 'standard', dependencies: [82, 26] },
+                    { id: 27, name: 'Phase 2 Rollout (150 users)', start: 5, end: 5, type: 'milestone', dependencies: [26] },
+                    { id: 28, name: 'Full Estate Rollout (350 Windows users)', start: 6, end: 6, type: 'milestone', dependencies: [27, 83] }
                 ]
             },
             {
                 id: 5,
-                name: 'Vendor E',
-                category: 'Data & Analytics',
+                name: 'JAMF',
+                category: 'Endpoint Management - Apple (50+ MacBooks)',
+                stakeholders: ['Head of IT Ops', 'Endpoint Manager', 'Mac Admin'],
                 deliverables: [
-                    { id: 13, name: 'Data Pipeline', start: 2, end: 4, type: 'standard', dependencies: [1] },
-                    { id: 14, name: 'Analytics Live', start: 4, end: 5, type: 'milestone', dependencies: [13] },
-                    { id: 15, name: 'SD Training', start: 5, end: 5, type: 'training', dependencies: [14] }
+                    { id: 29, name: 'Kickoff & Requirements', start: 1, end: 1, type: 'standard', dependencies: [] },
+                    { id: 30, name: 'JAMF Pro Configuration', start: 1, end: 2, type: 'standard', dependencies: [29] },
+                    { id: 31, name: 'Device Enrollment Setup', start: 2, end: 3, type: 'standard', dependencies: [30] },
+                    { id: 32, name: 'Pilot Deployment (5-10 devices)', start: 3, end: 3, type: 'milestone', dependencies: [31] },
+                    { id: 33, name: 'Service Desk Training', start: 4, end: 4, type: 'training', dependencies: [32] },
+                    { id: 34, name: 'Production Rollout (50+ MacBooks)', start: 4, end: 5, type: 'milestone', dependencies: [33] }
                 ]
             },
             {
                 id: 6,
-                name: 'Vendor F',
-                category: 'Monitoring & Management',
+                name: 'CrowdStrike',
+                category: 'Endpoint Security - EDR (350 Win + 50 Mac)',
+                stakeholders: ['Head of IT Ops', 'Security Operations', 'CISO'],
                 deliverables: [
-                    { id: 16, name: 'Monitoring Setup', start: 1, end: 2, type: 'standard', dependencies: [] },
-                    { id: 17, name: 'Dashboard Live', start: 3, end: 4, type: 'milestone', dependencies: [16] },
-                    { id: 18, name: 'SD Training', start: 4, end: 4, type: 'training', dependencies: [17] }
+                    { id: 35, name: 'Kickoff & Planning', start: 2, end: 2, type: 'standard', dependencies: [] },
+                    { id: 36, name: 'Sensor Deployment Prep', start: 2, end: 3, type: 'standard', dependencies: [35] },
+                    { id: 37, name: 'Pilot Group Deploy (20 devices)', start: 3, end: 3, type: 'milestone', dependencies: [36] },
+                    { id: 38, name: 'Policy Tuning', start: 3, end: 4, type: 'standard', dependencies: [37] },
+                    { id: 39, name: 'Service Desk Training', start: 4, end: 4, type: 'training', dependencies: [38] },
+                    { id: 40, name: 'Phase 1 Rollout (150 devices)', start: 4, end: 5, type: 'milestone', dependencies: [39] },
+                    { id: 41, name: 'Full Estate Deployment (~400 endpoints)', start: 5, end: 6, type: 'milestone', dependencies: [40] }
+                ]
+            },
+            {
+                id: 7,
+                name: 'Abnormal Security',
+                category: 'Email Security - AI Threat Detection',
+                stakeholders: ['Head of IT Ops', 'Security Operations', 'Email Admin'],
+                deliverables: [
+                    { id: 42, name: 'Kickoff & Integration Plan', start: 2, end: 2, type: 'standard', dependencies: [] },
+                    { id: 43, name: 'Email Integration Setup', start: 2, end: 3, type: 'standard', dependencies: [42] },
+                    { id: 44, name: 'Baseline & Tuning', start: 3, end: 4, type: 'standard', dependencies: [43] },
+                    { id: 45, name: 'Testing Complete', start: 4, end: 4, type: 'milestone', dependencies: [44] },
+                    { id: 46, name: 'Service Desk Training', start: 5, end: 5, type: 'training', dependencies: [45] },
+                    { id: 47, name: 'Production Deployment', start: 5, end: 5, type: 'milestone', dependencies: [46] }
+                ]
+            },
+            {
+                id: 8,
+                name: 'Windows 11 Rollout',
+                category: 'OS Upgrade - 100 Users (of ~400 total)',
+                stakeholders: ['Head of IT Ops', 'Desktop Engineering', 'Service Desk Manager', 'App Owners'],
+                deliverables: [
+                    { id: 48, name: 'Hardware Assessment', start: 1, end: 1, type: 'standard', dependencies: [] },
+                    { id: 49, name: 'Image Build & Testing', start: 1, end: 2, type: 'standard', dependencies: [48] },
+                    { id: 50, name: 'App Compatibility Testing', start: 2, end: 3, type: 'standard', dependencies: [49] },
+                    { id: 78, name: 'Frequent Traveler Laptop Testing', start: 2, end: 3, type: 'standard', dependencies: [49] },
+                    { id: 79, name: 'HARD DEADLINE: Traveler Laptops Verified (1st week Feb)', start: 3, end: 3, type: 'milestone', dependencies: [78] },
+                    { id: 51, name: 'Pilot Deployment (10 users)', start: 3, end: 3, type: 'milestone', dependencies: [50, 37, 79] },
+                    { id: 52, name: 'Service Desk Training', start: 3, end: 4, type: 'training', dependencies: [51] },
+                    { id: 53, name: 'Phase 1 (30 users)', start: 4, end: 4, type: 'milestone', dependencies: [52] },
+                    { id: 54, name: 'Phase 2 (60 users)', start: 5, end: 5, type: 'milestone', dependencies: [53] },
+                    { id: 55, name: 'Final Phase (100 users)', start: 6, end: 6, type: 'milestone', dependencies: [54] }
+                ]
+            },
+            {
+                id: 9,
+                name: 'Nutanix Server Migration',
+                category: 'Infrastructure - Managed Service (80 Servers)',
+                stakeholders: ['Head of IT Ops', 'Infrastructure Lead', 'CloudOps Engineer', 'App Owners', 'Delivery Partner'],
+                deliverables: [
+                    { id: 56, name: 'Discovery - Identify App Owners', start: 1, end: 1, type: 'standard', dependencies: [] },
+                    { id: 57, name: 'App Owner Notifications', start: 1, end: 1, type: 'comms', dependencies: [56] },
+                    { id: 58, name: 'Infrastructure Design', start: 1, end: 1, type: 'standard', dependencies: [] },
+                    { id: 59, name: 'Hardware Provisioning', start: 1, end: 2, type: 'standard', dependencies: [58] },
+                    { id: 60, name: 'Nutanix Cluster Build', start: 2, end: 2, type: 'standard', dependencies: [59] },
+                    { id: 61, name: 'Migration Planning (80 servers)', start: 2, end: 2, type: 'standard', dependencies: [60, 57] },
+                    { id: 62, name: 'Test Migrations (10 servers)', start: 2, end: 3, type: 'milestone', dependencies: [61] },
+                    { id: 63, name: 'Service Desk Training', start: 3, end: 3, type: 'training', dependencies: [62] },
+                    { id: 64, name: 'Migration Wave 1 (30 servers)', start: 3, end: 3, type: 'milestone', dependencies: [63] },
+                    { id: 72, name: 'Migration Wave 2 (40 servers)', start: 3, end: 4, type: 'milestone', dependencies: [64] },
+                    { id: 73, name: 'HARD DEADLINE: Complete by 2nd week Mar', start: 4, end: 4, type: 'milestone', dependencies: [72] },
+                    { id: 74, name: 'Decommission Legacy Infrastructure', start: 4, end: 5, type: 'standard', dependencies: [73] }
+                ]
+            },
+            {
+                id: 10,
+                name: 'User Communications',
+                category: 'Change Management & Comms',
+                stakeholders: ['DPO', 'Head of IT Ops', 'Service Desk Manager', 'Communications Team'],
+                deliverables: [
+                    { id: 65, name: 'Win11 Comms - Week of 8 Dec', start: 1, end: 1, type: 'comms', dependencies: [] },
+                    { id: 66, name: 'DPO Security Updates Comms (pre-Xmas)', start: 1, end: 1, type: 'comms', dependencies: [] },
+                    { id: 84, name: 'Service Desk: Programme Overview (3rd party)', start: 1, end: 1, type: 'comms', dependencies: [] },
+                    { id: 85, name: 'Service Desk: Harmonic Awareness Session', start: 2, end: 2, type: 'comms', dependencies: [1] },
+                    { id: 86, name: 'Service Desk: CrowdStrike Pre-Training Notice', start: 2, end: 2, type: 'comms', dependencies: [35] },
+                    { id: 87, name: 'Service Desk: InTune Pre-Training Notice', start: 2, end: 2, type: 'comms', dependencies: [22] },
+                    { id: 88, name: 'Service Desk: Abnormal Security Awareness', start: 2, end: 3, type: 'comms', dependencies: [42] },
+                    { id: 89, name: 'Service Desk: Nutanix Overview Session', start: 2, end: 3, type: 'comms', dependencies: [61] },
+                    { id: 80, name: 'VPN Users - Testing Notice (Critical Teams)', start: 2, end: 2, type: 'comms', dependencies: [75, 76] },
+                    { id: 81, name: 'Frequent Travelers - Laptop Testing Notice', start: 2, end: 2, type: 'comms', dependencies: [78] },
+                    { id: 67, name: 'InTune Device Security Comms', start: 3, end: 3, type: 'comms', dependencies: [24] },
+                    { id: 68, name: 'External Drive Restriction Comms', start: 4, end: 4, type: 'comms', dependencies: [26] },
+                    { id: 69, name: 'Win11 Phase 1 Comms (SD-led)', start: 4, end: 4, type: 'comms', dependencies: [53] },
+                    { id: 70, name: 'Win11 Phase 2 Comms (SD-led)', start: 5, end: 5, type: 'comms', dependencies: [54] },
+                    { id: 71, name: 'Win11 Final Phase Comms (SD-led)', start: 6, end: 6, type: 'comms', dependencies: [55] }
                 ]
             }
         ];
         
-        let nextVendorId = 7;
-        let nextDeliverableId = 19;
+        let nextVendorId = 11;
+        let nextDeliverableId = 90;
+        
+        // Global Blackout Periods
+        let blackoutPeriods = [
+            { id: 1, name: 'Christmas/New Year Change Freeze', start: 1, end: 2, description: '20 Dec - 2 Jan: No changes or deployments' },
+            { id: 2, name: 'Audit Period', start: 4, end: 4, description: 'Annual audit - limited changes' },
+            { id: 3, name: 'Board Meeting Week', start: 5, end: 5, description: 'Executive presentations - avoid major rollouts' }
+        ];
+        
+        let nextBlackoutId = 4;
+        
+        // Month mapping - starting from December 2025
+        const monthNames = {
+            1: 'Dec 2025',
+            2: 'Jan 2026',
+            3: 'Feb 2026',
+            4: 'Mar 2026',
+            5: 'Apr 2026',
+            6: 'May 2026'
+        };
         
         // Tab Switching
         function switchTab(tabName) {
@@ -942,7 +1228,10 @@
             if (tabName === 'swimlane') renderSwimlane();
             if (tabName === 'vendors') renderVendorGrid();
             if (tabName === 'training') renderTraining();
+            if (tabName === 'sdreadiness') renderSDReadiness();
             if (tabName === 'dependencies') renderDependencies();
+            if (tabName === 'stakeholders') renderStakeholders();
+            if (tabName === 'blackouts') renderBlackouts();
         }
         
         // Render Swimlane
@@ -957,9 +1246,13 @@
                 // Vendor label
                 const label = document.createElement('div');
                 label.className = 'vendor-label';
+                
+                const stakeholdersList = vendor.stakeholders ? vendor.stakeholders.join(', ') : 'Not specified';
+                
                 label.innerHTML = `
                     <div class="vendor-name">${vendor.name}</div>
                     <div class="vendor-category">${vendor.category}</div>
+                    <div class="vendor-stakeholders"><strong>Stakeholders:</strong> ${stakeholdersList}</div>
                 `;
                 swimlane.appendChild(label);
                 
@@ -968,12 +1261,25 @@
                     const cell = document.createElement('div');
                     cell.className = 'timeline-cell';
                     
+                    // Check if this month is in a blackout period
+                    const isBlackout = blackoutPeriods.some(bp => 
+                        month >= bp.start && month <= bp.end
+                    );
+                    
+                    if (isBlackout) {
+                        cell.classList.add('blackout');
+                    }
+                    
                     vendor.deliverables.forEach(deliverable => {
                         if (month >= deliverable.start && month <= deliverable.end) {
                             const delDiv = document.createElement('div');
                             delDiv.className = `deliverable ${deliverable.type}`;
                             if (deliverable.dependencies.length > 0) {
                                 delDiv.classList.add('has-dependency');
+                            }
+                            // Add hard-deadline class for critical deadlines
+                            if (deliverable.name.includes('HARD DEADLINE')) {
+                                delDiv.classList.add('hard-deadline');
                             }
                             delDiv.textContent = deliverable.name;
                             delDiv.onclick = () => showDeliverableDetails(vendor.id, deliverable.id);
@@ -1006,7 +1312,7 @@
                             <div class="deliverable-info">
                                 <h4>${d.name}</h4>
                                 <div class="deliverable-meta">
-                                    <span>M${d.start}-M${d.end}</span>
+                                    <span>${monthNames[d.start]}-${monthNames[d.end]}</span>
                                     <span>${d.type}</span>
                                     ${depTag}
                                 </div>
@@ -1015,11 +1321,14 @@
                     `;
                 }).join('');
                 
+                const stakeholdersList = vendor.stakeholders ? vendor.stakeholders.join(', ') : 'Not specified';
+                
                 card.innerHTML = `
                     <div class="vendor-card-header">
                         <div class="vendor-info">
                             <h3>${vendor.name}</h3>
                             <p>${vendor.category}</p>
+                            <p style="font-size: 0.85rem; color: var(--accent); margin-top: 0.5rem;"><strong>Stakeholders:</strong> ${stakeholdersList}</p>
                         </div>
                         <button class="edit-btn" onclick="openAddDeliverableModal(${vendor.id})">+ Add Deliverable</button>
                     </div>
@@ -1057,7 +1366,7 @@
                 const sessionDiv = document.createElement('div');
                 sessionDiv.className = 'training-session';
                 sessionDiv.innerHTML = `
-                    <div class="session-date">Month ${session.month}</div>
+                    <div class="session-date">${monthNames[session.month]}</div>
                     <div class="session-vendor">${session.vendor}</div>
                     <div class="session-topic">${session.name}</div>
                     <div class="session-status">
@@ -1076,6 +1385,71 @@
             document.getElementById('completed-training').textContent = completed;
             document.getElementById('scheduled-training').textContent = scheduled;
             document.getElementById('pending-training').textContent = pending;
+        }
+        
+        // Render Service Desk Readiness
+        function renderSDReadiness() {
+            const timeline = document.getElementById('sd-readiness-timeline');
+            timeline.innerHTML = '';
+            
+            // Collect all SD-related comms from User Communications vendor
+            const sdComms = [];
+            const userCommsVendor = vendors.find(v => v.name === 'User Communications');
+            
+            if (userCommsVendor) {
+                userCommsVendor.deliverables.forEach(d => {
+                    if (d.name.includes('Service Desk')) {
+                        sdComms.push({
+                            name: d.name,
+                            month: d.start,
+                            type: d.name.includes('Overview') ? 'overview' : 
+                                  d.name.includes('Awareness') ? 'awareness' : 'pre-training'
+                        });
+                    }
+                });
+            }
+            
+            sdComms.sort((a, b) => a.month - b.month);
+            
+            if (sdComms.length === 0) {
+                timeline.innerHTML = '<p style="text-align: center; color: var(--text-muted); padding: 2rem;">No Service Desk readiness activities scheduled</p>';
+                return;
+            }
+            
+            sdComms.forEach(comm => {
+                const commDiv = document.createElement('div');
+                const bgColor = comm.type === 'overview' ? '#dbeafe' : 
+                                comm.type === 'awareness' ? '#fef3c7' : '#e0f2fe';
+                const borderColor = comm.type === 'overview' ? '#3b82f6' : 
+                                   comm.type === 'awareness' ? '#f59e0b' : '#0ea5e9';
+                
+                commDiv.style.cssText = `background: ${bgColor}; border-left: 4px solid ${borderColor}; padding: 1.25rem; border-radius: 8px; margin-bottom: 1rem;`;
+                commDiv.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <h4 style="font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem; color: var(--text);">${comm.name.replace('Service Desk: ', '')}</h4>
+                            <p style="font-size: 0.85rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace;">${monthNames[comm.month]}</p>
+                        </div>
+                        <span style="background: white; padding: 0.5rem 1rem; border-radius: 6px; font-size: 0.85rem; font-weight: 600; color: ${borderColor};">
+                            ${comm.type === 'overview' ? '📋 Overview' : comm.type === 'awareness' ? '💡 Awareness' : '⚡ Pre-Training'}
+                        </span>
+                    </div>
+                `;
+                timeline.appendChild(commDiv);
+            });
+            
+            // Add summary
+            const summary = document.createElement('div');
+            summary.style.cssText = 'margin-top: 2rem; padding: 1.5rem; background: var(--bg); border-radius: 8px;';
+            summary.innerHTML = `
+                <h4 style="font-weight: 700; margin-bottom: 1rem;">Readiness Timeline Summary</h4>
+                <p style="color: var(--text-muted); line-height: 1.6;">
+                    <strong>${sdComms.length} advance communications</strong> scheduled with the 3rd party Service Desk team 
+                    to ensure they're prepared before formal training sessions. These awareness sessions give them 
+                    time to review documentation, identify questions, and prepare their team.
+                </p>
+            `;
+            timeline.appendChild(summary);
         }
         
         // Render Dependencies
@@ -1128,6 +1502,97 @@
             });
         }
         
+        // Render Stakeholders
+        function renderStakeholders() {
+            const matrix = document.getElementById('stakeholder-matrix');
+            matrix.innerHTML = '';
+            
+            // Collect all unique stakeholders
+            const stakeholderMap = {};
+            
+            vendors.forEach(vendor => {
+                if (vendor.stakeholders && vendor.stakeholders.length > 0) {
+                    vendor.stakeholders.forEach(stakeholder => {
+                        if (!stakeholderMap[stakeholder]) {
+                            stakeholderMap[stakeholder] = [];
+                        }
+                        stakeholderMap[stakeholder].push(vendor.name);
+                    });
+                }
+            });
+            
+            if (Object.keys(stakeholderMap).length === 0) {
+                matrix.innerHTML = '<p style="text-align: center; color: var(--text-muted); padding: 2rem;">No stakeholders defined yet</p>';
+                return;
+            }
+            
+            // Sort stakeholders alphabetically
+            const sortedStakeholders = Object.keys(stakeholderMap).sort();
+            
+            sortedStakeholders.forEach(stakeholder => {
+                const stakeholderDiv = document.createElement('div');
+                stakeholderDiv.style.cssText = 'background: var(--bg); border-left: 4px solid var(--accent); padding: 1.5rem; border-radius: 8px; margin-bottom: 1rem;';
+                
+                const vendorsList = stakeholderMap[stakeholder].map(v => 
+                    `<span style="background: white; padding: 0.375rem 0.75rem; border-radius: 6px; font-size: 0.85rem; display: inline-block; margin: 0.25rem;">${v}</span>`
+                ).join('');
+                
+                stakeholderDiv.innerHTML = `
+                    <div>
+                        <h3 style="color: var(--text); font-size: 1.1rem; font-weight: 700; margin-bottom: 0.75rem;">
+                            ${stakeholder}
+                        </h3>
+                        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                            ${vendorsList}
+                        </div>
+                        <p style="margin-top: 0.75rem; color: var(--text-muted); font-size: 0.9rem;">
+                            Involved in ${stakeholderMap[stakeholder].length} vendor project${stakeholderMap[stakeholder].length > 1 ? 's' : ''}
+                        </p>
+                    </div>
+                `;
+                matrix.appendChild(stakeholderDiv);
+            });
+        }
+        
+        // Render Blackout Periods
+        function renderBlackouts() {
+            const list = document.getElementById('blackout-list');
+            list.innerHTML = '';
+            
+            if (blackoutPeriods.length === 0) {
+                list.innerHTML = '<p style="text-align: center; color: var(--text-muted); padding: 2rem;">No blackout periods defined</p>';
+                return;
+            }
+            
+            blackoutPeriods.forEach(period => {
+                const periodDiv = document.createElement('div');
+                periodDiv.style.cssText = 'background: #fef3c7; border-left: 4px solid var(--danger); padding: 1.5rem; border-radius: 8px; margin-bottom: 1rem;';
+                periodDiv.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: start;">
+                        <div style="flex: 1;">
+                            <h3 style="color: var(--danger); font-size: 1.15rem; font-weight: 700; margin-bottom: 0.5rem;">
+                                ⚠️ ${period.name}
+                            </h3>
+                            <p style="color: #78350f; margin-bottom: 0.5rem;">${period.description}</p>
+                            <p style="color: var(--text-muted); font-size: 0.9rem; font-family: 'JetBrains Mono', monospace;">
+                                ${monthNames[period.start]}${period.start !== period.end ? ' - ' + monthNames[period.end] : ''}
+                            </p>
+                        </div>
+                        <button class="btn btn-secondary" onclick="removeBlackout(${period.id})" style="background: white; border-color: var(--danger); color: var(--danger);">Remove</button>
+                    </div>
+                `;
+                list.appendChild(periodDiv);
+            });
+        }
+        
+        function removeBlackout(id) {
+            if (confirm('Remove this blackout period?')) {
+                blackoutPeriods = blackoutPeriods.filter(bp => bp.id !== id);
+                renderBlackouts();
+                renderSwimlane();
+            }
+        }
+        
         // Modal Functions
         function openModal(modalId) {
             document.getElementById(modalId).classList.add('active');
@@ -1164,14 +1629,25 @@
             openModal('deliverable-modal');
         }
         
+        function openAddBlackoutModal() {
+            document.getElementById('blackout-form').reset();
+            openModal('blackout-modal');
+        }
+        
         // Form Handlers
         document.getElementById('vendor-form').addEventListener('submit', function(e) {
             e.preventDefault();
+            
+            const stakeholdersInput = document.getElementById('vendor-stakeholders').value;
+            const stakeholders = stakeholdersInput 
+                ? stakeholdersInput.split(',').map(s => s.trim()).filter(Boolean)
+                : [];
             
             const newVendor = {
                 id: nextVendorId++,
                 name: document.getElementById('vendor-name').value,
                 category: document.getElementById('vendor-category').value,
+                stakeholders: stakeholders,
                 deliverables: []
             };
             
@@ -1205,6 +1681,23 @@
             renderSwimlane();
         });
         
+        document.getElementById('blackout-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const newBlackout = {
+                id: nextBlackoutId++,
+                name: document.getElementById('blackout-name').value,
+                description: document.getElementById('blackout-description').value,
+                start: parseInt(document.getElementById('blackout-start').value),
+                end: parseInt(document.getElementById('blackout-end').value)
+            };
+            
+            blackoutPeriods.push(newBlackout);
+            closeModal('blackout-modal');
+            renderBlackouts();
+            renderSwimlane();
+        });
+        
         function showDeliverableDetails(vendorId, deliverableId) {
             const vendor = vendors.find(v => v.id === vendorId);
             const deliverable = vendor.deliverables.find(d => d.id === deliverableId);
@@ -1220,7 +1713,7 @@
                 depText = depNames.join(', ');
             }
             
-            alert(`Deliverable: ${deliverable.name}\nVendor: ${vendor.name}\nPeriod: Month ${deliverable.start} - Month ${deliverable.end}\nType: ${deliverable.type}\nDependencies: ${depText}`);
+            alert(`Deliverable: ${deliverable.name}\nVendor: ${vendor.name}\nPeriod: ${monthNames[deliverable.start]} - ${monthNames[deliverable.end]}\nType: ${deliverable.type}\nDependencies: ${depText}`);
         }
         
         // Initial render
